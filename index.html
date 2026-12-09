@@ -222,7 +222,22 @@
 </div><aside aria-hidden="true" aria-label="તમારું શોપિંગ કાર્ટ" class="cart-panel" id="cart-panel">
 <div class="cart-head"><div><span class="eyebrow">YOUR SELECTION</span><h2>તમારું કાર્ટ</h2></div><button aria-label="કાર્ટ બંધ કરો" class="cart-close" type="button">×</button></div>
 <div class="cart-items" id="cart-items"><p class="cart-empty">હજુ સુધી કાર્ટમાં કોઈ પ્રોડક્ટ ઉમેરાઈ નથી.</p></div>
-<div class="cart-footer"><p>કિંમત અને ઉપલબ્ધતા WhatsApp પર કન્ફર્મ થશે.</p><button class="btn primary checkout-btn" disabled="" type="button">WhatsApp પર ઓર્ડર મોકલો ↗</button></div>
+<div class="cart-footer">
+<form id="checkout-form" class="checkout-form">
+<p>ઓર્ડર મોકલતાં પહેલાં તમારી વિગતો ભરો. કિંમત અને ઉપલબ્ધતા WhatsApp પર કન્ફર્મ થશે.</p>
+<label for="customer-name">તમારું નામ *</label>
+<input id="customer-name" name="customerName" type="text" autocomplete="name" maxlength="70" required placeholder="પૂરું નામ">
+<label for="customer-phone">મોબાઇલ નંબર *</label>
+<input id="customer-phone" name="customerPhone" type="tel" inputmode="numeric" autocomplete="tel" pattern="[6-9][0-9]{9}" maxlength="10" required placeholder="10 અંકનો મોબાઇલ નંબર">
+<div class="checkout-two-col">
+<div><label for="customer-city">શહેર / ગામ *</label><input id="customer-city" name="customerCity" type="text" maxlength="60" required autocomplete="address-level2" placeholder="શહેર / ગામ"></div>
+<div><label for="customer-pincode">પિનકોડ *</label><input id="customer-pincode" name="customerPincode" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required autocomplete="postal-code" placeholder="6 અંક"></div>
+</div>
+<label for="customer-address">ડિલિવરીનું સરનામું *</label>
+<textarea id="customer-address" name="customerAddress" rows="2" maxlength="240" required autocomplete="street-address" placeholder="ઘર નંબર, સોસાયટી, વિસ્તાર"></textarea>
+<button class="btn primary checkout-btn" disabled="" type="submit">WhatsApp પર ઓર્ડર મોકલો ↗</button>
+</form>
+</div>
 </aside><div class="cart-backdrop" hidden=""></div><a aria-label="WhatsApp પર સંપર્ક કરો" class="whatsapp-float" href="https://wa.me/919106465665" rel="noopener noreferrer" target="_blank">☏</a>
 <script defer="" src="app.js?v=7"></script>
 </body>
