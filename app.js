@@ -31,7 +31,24 @@
     updateCount(visible);
   }));
 
-  const productFromCard = card => ({id:card.querySelector('img')?.getAttribute('src') || card.querySelector('h3')?.textContent.trim(), name:card.querySelector('h3')?.textContent.trim() || 'હસ્તકલા પ્રોડક્ટ', description:card.querySelector('.product-info p')?.textContent.trim() || 'હાથથી બનાવેલી Divyajyot Hastkala ડિઝાઇન.', image:card.querySelector('img')?.getAttribute('src') || '', category:card.dataset.category || 'handmade'});
+  const productFromCard = card => ({
+    id: card.dataset.productId || card.querySelector('h3')?.textContent.trim(),
+    productId: card.dataset.productId || '',
+    name: card.querySelector('h3')?.textContent.trim() || 'હસ્તકલા પ્રોડક્ટ',
+    description: card.querySelector('.product-info p')?.textContent.trim() || 'હાથથી બનાવેલી Divyajyot Hastkala ડિઝાઇન.',
+    image: card.querySelector('img')?.getAttribute('src') || '',
+    category: card.dataset.category || 'handmade'
+  });
+
+  // Upgrade any previously saved cart entries with the new stable Product IDs.
+  const productByName = new Map(productCards.map(card => {
+    const product = productFromCard(card);
+    return [product.name, product];
+  }));
+  cart = cart.map(item => {
+    const match = productByName.get(item.name);
+    return match ? {...item, id: match.id, productId: match.productId, category: match.category} : item;
+  });
   const openDetails = card => {
     activeProduct = productFromCard(card);
     document.getElementById('detail-title').textContent = activeProduct.name;
@@ -86,6 +103,7 @@
   city: customer.city,
   pincode: customer.pincode,
   products: cart.map(item => ({
+    productId: item.productId || item.id,
     name: item.name,
     quantity: item.quantity
   }))
