@@ -1,5 +1,74 @@
-const phone='919106465665';
-document.getElementById('year').textContent=new Date().getFullYear();
-document.querySelectorAll('.filter').forEach(button=>button.addEventListener('click',()=>{document.querySelectorAll('.filter').forEach(b=>b.classList.remove('active'));button.classList.add('active');const category=button.dataset.filter;document.querySelectorAll('.product-card').forEach(card=>{card.hidden=category!=='all'&&card.dataset.category!==category;});}));
-document.querySelectorAll('.order-btn').forEach(button=>button.addEventListener('click',()=>{const product=button.dataset.product;const message=`નમસ્તે Divyajyot Hastkala, મને ${product} વિશે કિંમત અને ઉપલબ્ધતાની માહિતી જોઈએ છે.`;window.open(`https://wa.me/${phone}?text=${encodeURIComponent(message)}`,'_blank','noopener');}));
-document.querySelector('.menu').addEventListener('click',()=>{const nav=document.querySelector('nav');const shown=nav.style.display==='flex';nav.style.display=shown?'none':'flex';if(!shown){nav.style.position='absolute';nav.style.top='72px';nav.style.left='0';nav.style.right='0';nav.style.padding='18px 24px';nav.style.background='#fff';nav.style.flexDirection='column';nav.style.gap='18px';nav.style.boxShadow='0 12px 20px #0001';}});
+(() => {
+  'use strict';
+
+  const WHATSAPP_PHONE = '919106465665';
+  const yearElement = document.getElementById('year');
+  const menuButton = document.querySelector('.menu');
+  const navigation = document.getElementById('primary-navigation');
+  const filterButtons = document.querySelectorAll('.filter');
+  const productCards = document.querySelectorAll('.product-card');
+
+  // Keep the copyright year current.
+  if (yearElement) {
+    yearElement.textContent = String(new Date().getFullYear());
+  }
+
+  // Accessible mobile navigation. CSS controls the layout; JS only toggles state.
+  const closeMenu = () => {
+    if (!menuButton || !navigation) return;
+    navigation.classList.remove('is-open');
+    menuButton.setAttribute('aria-expanded', 'false');
+    menuButton.setAttribute('aria-label', 'મેનુ ખોલો');
+  };
+
+  if (menuButton && navigation) {
+    menuButton.addEventListener('click', () => {
+      const isOpen = menuButton.getAttribute('aria-expanded') === 'true';
+      navigation.classList.toggle('is-open', !isOpen);
+      menuButton.setAttribute('aria-expanded', String(!isOpen));
+      menuButton.setAttribute('aria-label', isOpen ? 'મેનુ ખોલો' : 'મેનુ બંધ કરો');
+    });
+
+    navigation.querySelectorAll('a').forEach((link) => {
+      link.addEventListener('click', closeMenu);
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') closeMenu();
+    });
+
+    window.addEventListener('resize', () => {
+      if (window.matchMedia('(min-width: 681px)').matches) closeMenu();
+    });
+  }
+
+  // Product category filters.
+  filterButtons.forEach((button) => {
+    button.addEventListener('click', () => {
+      const selectedCategory = button.dataset.filter || 'all';
+
+      filterButtons.forEach((filterButton) => {
+        const selected = filterButton === button;
+        filterButton.classList.toggle('active', selected);
+        filterButton.setAttribute('aria-pressed', String(selected));
+      });
+
+      productCards.forEach((card) => {
+        const shouldShow = selectedCategory === 'all' || card.dataset.category === selectedCategory;
+        card.hidden = !shouldShow;
+      });
+    });
+  });
+
+  // Open a pre-filled WhatsApp enquiry for the selected product.
+  document.querySelectorAll('.order-btn').forEach((button) => {
+    button.addEventListener('click', () => {
+      const productName = button.dataset.product;
+      if (!productName) return;
+
+      const message = `નમસ્તે Divyajyot Hastkala, મને ${productName} વિશે કિંમત અને ઉપલબ્ધતાની માહિતી જોઈએ છે.`;
+      const whatsappUrl = `https://wa.me/${WHATSAPP_PHONE}?text=${encodeURIComponent(message)}`;
+      window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
+    });
+  });
+})();
