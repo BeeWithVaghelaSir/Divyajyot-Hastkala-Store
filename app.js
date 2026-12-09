@@ -18,10 +18,11 @@
     if (noResults) noResults.hidden = count !== 0;
   };
 
-  // Show a clean branded fallback rather than broken-image alt text.
-  document.querySelectorAll('.product-image img').forEach((image) => {
+  // Show a clean branded fallback if any site image cannot be loaded.
+  document.querySelectorAll('img').forEach((image) => {
     image.addEventListener('error', () => {
-      image.closest('.product-image')?.classList.add('image-missing');
+      const frame = image.closest('.product-image, .hero-art, .about-photo-frame');
+      frame?.classList.add('image-missing');
     }, { once: true });
   });
 
