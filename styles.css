@@ -520,3 +520,47 @@ footer > a { color: var(--teal); font-size: 13px; font-weight: 700; white-space:
   .about-sparkle { top: 12%; font-size: 32px; }
   .about-values { gap: 9px 14px; font-size: 12px; }
 }
+
+
+/* Phase 2: product details and shopping cart */
+.cart-trigger{display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(6,74,69,.22);background:#fffaf1;color:#064a45;border-radius:999px;padding:10px 15px;font:600 14px 'Hind Vadodara',sans-serif;cursor:pointer;white-space:nowrap}
+.cart-count{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 5px;border-radius:50%;background:#064a45;color:#fff;font-size:12px}
+.details-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:0;border-radius:999px;background:#064a45;color:#fff;padding:12px 16px;font:600 15px 'Hind Vadodara',sans-serif;cursor:pointer;transition:transform .2s,background .2s}
+.details-btn:hover{background:#0a625b;transform:translateY(-1px)}
+.store-overlay{position:fixed;inset:0;z-index:1200;background:rgba(9,32,30,.68);display:grid;place-items:center;padding:20px;overflow-y:auto}
+.store-overlay[hidden],.cart-backdrop[hidden]{display:none!important}
+.product-modal-panel{position:relative;width:min(900px,100%);background:#fffaf1;border:1px solid #d8bd83;border-radius:24px;padding:30px;box-shadow:0 24px 80px rgba(0,0,0,.25)}
+.modal-close,.cart-close{position:absolute;right:18px;top:14px;border:0;background:#f1e7d5;color:#064a45;width:38px;height:38px;border-radius:50%;font-size:26px;line-height:1;cursor:pointer}
+.detail-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr);gap:30px;align-items:center}
+.detail-photo{background:#f2eadc;border-radius:18px;overflow:hidden;min-height:320px;display:grid;place-items:center}
+.detail-photo img{width:100%;height:100%;max-height:480px;object-fit:contain;display:block}
+.detail-copy h2{font-family:'Playfair Display','Hind Vadodara',serif;color:#064a45;font-size:clamp(26px,4vw,38px);margin:10px 0}
+.detail-copy>p{color:#596461;line-height:1.7}
+.detail-price{font-weight:700;color:#9b7440!important;background:#f4ead8;border-radius:12px;padding:12px 14px}
+.quantity-label{display:block;margin:16px 0 7px;color:#064a45;font-weight:600}
+.quantity-control{display:flex;align-items:center;gap:10px;margin-bottom:18px}
+.quantity-control button{width:38px;height:38px;border:1px solid #c9b58d;border-radius:50%;background:#fff;color:#064a45;font-size:22px;cursor:pointer}
+.quantity-control input{width:58px;text-align:center;border:1px solid #d7c7a7;border-radius:10px;padding:9px;font:600 16px inherit}
+.add-cart-btn{width:100%;border:0;cursor:pointer;justify-content:center}
+.detail-whatsapp{width:100%;margin-top:10px;padding:12px;border:1px solid #0b7569;border-radius:999px;background:transparent;color:#07574f;font:600 14px 'Hind Vadodara',sans-serif;cursor:pointer}
+.cart-panel{position:fixed;z-index:1302;right:0;top:0;height:100dvh;width:min(440px,100%);background:#fffaf1;box-shadow:-18px 0 55px rgba(0,0,0,.2);padding:26px;display:flex;flex-direction:column;transform:translateX(105%);transition:transform .28s ease}
+.cart-panel.is-open{transform:translateX(0)}
+.cart-backdrop{position:fixed;inset:0;z-index:1301;background:rgba(9,32,30,.55)}
+.cart-head{position:relative;padding:8px 48px 18px 0;border-bottom:1px solid #e6dac4}
+.cart-head h2{margin:5px 0;color:#064a45;font-family:'Playfair Display','Hind Vadodara',serif}
+.cart-close{right:0;top:0}
+.cart-items{flex:1;overflow:auto;padding:12px 0}
+.cart-empty{color:#6b7772;text-align:center;padding:36px 12px}
+.cart-row{display:grid;grid-template-columns:68px 1fr auto;gap:12px;align-items:center;padding:13px 0;border-bottom:1px solid #eadfce}
+.cart-row img{width:68px;height:68px;object-fit:cover;border-radius:12px;background:#eee4d4}
+.cart-row h3{margin:0 0 5px;color:#064a45;font-size:15px}
+.cart-row small{color:#777}
+.cart-row-actions{display:flex;align-items:center;gap:7px;margin-top:7px}
+.cart-row-actions button{border:1px solid #d8c9ae;background:#fff;border-radius:8px;padding:3px 9px;color:#064a45;cursor:pointer}
+.cart-remove{border:0!important;background:transparent!important;color:#a64b4b!important;font-size:12px}
+.cart-footer{border-top:1px solid #e6dac4;padding-top:16px}
+.cart-footer p{color:#68736e;font-size:13px;line-height:1.5}
+.checkout-btn{width:100%;border:0;cursor:pointer;justify-content:center}
+.checkout-btn:disabled{opacity:.45;cursor:not-allowed}
+@media(max-width:700px){.cart-trigger{padding:8px 11px;font-size:13px}.product-modal-panel{padding:22px 16px;border-radius:18px;margin:auto}.detail-layout{grid-template-columns:1fr;gap:18px}.detail-photo{min-height:210px;max-height:300px}.detail-photo img{max-height:300px}.detail-copy h2{font-size:27px}.cart-panel{padding:22px 18px}}
+@media(max-width:420px){.topbar .cart-trigger{font-size:0;gap:5px}.topbar .cart-count{font-size:12px}.product-modal-panel{padding-top:54px}}
