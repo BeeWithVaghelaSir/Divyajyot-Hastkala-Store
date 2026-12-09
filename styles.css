@@ -344,3 +344,10 @@ footer > a { color: var(--teal); font-size: 13px; font-weight: 700; white-space:
 @media (prefers-reduced-motion: reduce) {
   .product-image img { transition:none; }
 }
+
+
+/* Product Gallery V3.1 — blend white photo backgrounds into the warm card stage */
+.product-image img {
+  mix-blend-mode: multiply;
+  background: transparent;
+}
