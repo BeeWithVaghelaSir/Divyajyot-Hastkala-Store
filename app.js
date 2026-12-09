@@ -12,11 +12,22 @@
 
   if (year) year.textContent = String(new Date().getFullYear());
 
-  // Product category filtering
+  const updateCount = (count) => {
+    if (collectionCount) collectionCount.textContent = `${count} હસ્તકલા ડિઝાઇન`;
+    if (noResults) noResults.hidden = count !== 0;
+  };
+
+  // Show a clean branded fallback rather than broken-image alt text.
+  document.querySelectorAll('.product-image img').forEach((image) => {
+    image.addEventListener('error', () => {
+      image.closest('.product-image')?.classList.add('image-missing');
+    }, { once: true });
+  });
+
+  // Product category filtering with a live visible-product count.
   filterButtons.forEach((button) => {
     button.addEventListener('click', () => {
       const category = button.dataset.filter || 'all';
-
       filterButtons.forEach((item) => {
         const active = item === button;
         item.classList.toggle('active', active);
@@ -29,13 +40,11 @@
         card.hidden = !visible;
         if (visible) visibleCount += 1;
       });
-
-      if (noResults) noResults.hidden = visibleCount !== 0;
-      if (collectionCount) collectionCount.textContent = `${visibleCount} હસ્તકલા ડિઝાઇન`; 
+      updateCount(visibleCount);
     });
   });
 
-  // WhatsApp order message for the selected product
+  // Each product opens WhatsApp with its own Gujarati inquiry message.
   document.querySelectorAll('.order-btn').forEach((button) => {
     button.addEventListener('click', () => {
       const product = button.dataset.product || 'પ્રોડક્ટ';
@@ -45,7 +54,7 @@
     });
   });
 
-  // Accessible mobile navigation
+  // Accessible mobile navigation.
   const closeMenu = () => {
     if (!menuButton || !nav) return;
     nav.classList.remove('is-open');
@@ -60,17 +69,14 @@
       menuButton.setAttribute('aria-expanded', String(opening));
       menuButton.setAttribute('aria-label', opening ? 'મેનૂ બંધ કરો' : 'મેનૂ ખોલો');
     });
-
-    nav.querySelectorAll('a').forEach((link) => {
-      link.addEventListener('click', closeMenu);
-    });
-
+    nav.querySelectorAll('a').forEach((link) => link.addEventListener('click', closeMenu));
     document.addEventListener('keydown', (event) => {
       if (event.key === 'Escape') closeMenu();
     });
-
     window.addEventListener('resize', () => {
       if (window.innerWidth > 820) closeMenu();
     });
   }
+
+  updateCount(productCards.length);
 })();
