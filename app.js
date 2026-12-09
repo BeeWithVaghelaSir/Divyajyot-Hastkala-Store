@@ -2,6 +2,7 @@
   'use strict';
   const phone = '919106465665';
   const year = document.getElementById('year');
+  const ORDER_SHEET_URL ='https://script.google.com/macros/s/AKfycbxZt-FCxq_iC5_tDpyholxinAszfvvgNN3HUqGKMhkQ73rj7YeB2XyAKcPbycEqY5q2/exec';
   const menuButton = document.querySelector('.menu');
   const nav = document.getElementById('site-nav');
   const filterButtons = [...document.querySelectorAll('.filter')];
@@ -77,6 +78,27 @@
     const now=new Date();const stamp=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0'),String(now.getHours()).padStart(2,'0'),String(now.getMinutes()).padStart(2,'0')].join('');
     const orderId=`DJC-${stamp}-${String(Math.floor(Math.random()*900)+100)}`;
     const lines=cart.map((item,i)=>`${i+1}. ${item.name} — જથ્થો: ${item.quantity}`).join('\n');
+    const orderData = {
+  orderId: orderId,
+  customerName: customer.name,
+  customerPhone: customer.phone,
+  address: customer.address,
+  city: customer.city,
+  pincode: customer.pincode,
+  products: cart.map(item => ({
+    name: item.name,
+    quantity: item.quantity
+  }))
+};
+
+fetch(ORDER_SHEET_URL, {
+  method: 'POST',
+  mode: 'no-cors',
+  headers: {
+    'Content-Type': 'text/plain;charset=utf-8'
+  },
+  body: JSON.stringify(orderData)
+}).catch(error => console.error('Order Register Error:', error));
     const message=`નમસ્તે Divyajyot Hastkala, હું નીચે મુજબ ઓર્ડર આપવા ઇચ્છું છું.\n\nઓર્ડર રેફરન્સ: ${orderId}\n\nગ્રાહકનું નામ: ${customer.name}\nમોબાઇલ: ${customer.phone}\nસરનામું: ${customer.address}, ${customer.city} - ${customer.pincode}\n\nપ્રોડક્ટ્સ:\n${lines}\n\nકૃપા કરીને કુલ કિંમત, ઉપલબ્ધતા, ડિલિવરી ચાર્જ અને અંદાજિત ડિલિવરી સમયની પુષ્ટિ કરશો. આ મેસેજ મોકલ્યા પછી ઓર્ડર કન્ફર્મેશન આપશો.`;
     whatsapp(message);
   });
