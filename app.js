@@ -8,6 +8,7 @@
   const filterButtons = [...document.querySelectorAll('.filter')];
   const productCards = [...document.querySelectorAll('.product-card')];
   const noResults = document.querySelector('.no-results');
+  const collectionCount = document.querySelector('.collection-count');
 
   if (year) year.textContent = String(new Date().getFullYear());
 
@@ -30,6 +31,7 @@
       });
 
       if (noResults) noResults.hidden = visibleCount !== 0;
+      if (collectionCount) collectionCount.textContent = `${visibleCount} હસ્તકલા ડિઝાઇન`; 
     });
   });
 
