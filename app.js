@@ -64,7 +64,22 @@
   function openCart(){cartPanel?.classList.add('is-open');cartPanel?.setAttribute('aria-hidden','false');if(cartBackdrop)cartBackdrop.hidden=false;}
   function closeCart(){cartPanel?.classList.remove('is-open');cartPanel?.setAttribute('aria-hidden','true');if(cartBackdrop)cartBackdrop.hidden=true;}
   document.querySelector('.cart-trigger')?.addEventListener('click',openCart);document.querySelector('.cart-close')?.addEventListener('click',closeCart);cartBackdrop?.addEventListener('click',closeCart);
-  document.querySelector('.checkout-btn')?.addEventListener('click',()=>{if(!cart.length)return;const lines=cart.map((item,i)=>`${i+1}. ${item.name} — જથ્થો: ${item.quantity}`).join('\n');whatsapp(`નમસ્તે Divyajyot Hastkala, હું આ પ્રોડક્ટ્સનો ઓર્ડર આપવા ઇચ્છું છું:\n\n${lines}\n\nકૃપા કરીને કુલ કિંમત, ઉપલબ્ધતા અને ડિલિવરીની માહિતી આપશો.`);});
+  const checkoutForm=document.getElementById('checkout-form');
+  checkoutForm?.addEventListener('submit',event=>{
+    event.preventDefault();
+    if(!cart.length||!checkoutForm.reportValidity())return;
+    const data=new FormData(checkoutForm);
+    const customer={name:String(data.get('customerName')||'').trim(),phone:String(data.get('customerPhone')||'').trim(),city:String(data.get('customerCity')||'').trim(),pincode:String(data.get('customerPincode')||'').trim(),address:String(data.get('customerAddress')||'').trim()};
+    const phoneInput=document.getElementById('customer-phone');
+    if(!/^[6-9][0-9]{9}$/.test(customer.phone)){phoneInput.setCustomValidity('કૃપા કરીને સાચો 10 અંકનો મોબાઇલ નંબર દાખલ કરો.');phoneInput.reportValidity();phoneInput.setCustomValidity('');return;}
+    const pinInput=document.getElementById('customer-pincode');
+    if(!/^[0-9]{6}$/.test(customer.pincode)){pinInput.setCustomValidity('કૃપા કરીને 6 અંકનો પિનકોડ દાખલ કરો.');pinInput.reportValidity();pinInput.setCustomValidity('');return;}
+    const now=new Date();const stamp=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0'),String(now.getHours()).padStart(2,'0'),String(now.getMinutes()).padStart(2,'0')].join('');
+    const orderId=`DJC-${stamp}-${String(Math.floor(Math.random()*900)+100)}`;
+    const lines=cart.map((item,i)=>`${i+1}. ${item.name} — જથ્થો: ${item.quantity}`).join('\n');
+    const message=`નમસ્તે Divyajyot Hastkala, હું નીચે મુજબ ઓર્ડર આપવા ઇચ્છું છું.\n\nઓર્ડર રેફરન્સ: ${orderId}\n\nગ્રાહકનું નામ: ${customer.name}\nમોબાઇલ: ${customer.phone}\nસરનામું: ${customer.address}, ${customer.city} - ${customer.pincode}\n\nપ્રોડક્ટ્સ:\n${lines}\n\nકૃપા કરીને કુલ કિંમત, ઉપલબ્ધતા, ડિલિવરી ચાર્જ અને અંદાજિત ડિલિવરી સમયની પુષ્ટિ કરશો. આ મેસેજ મોકલ્યા પછી ઓર્ડર કન્ફર્મેશન આપશો.`;
+    whatsapp(message);
+  });
 
   const closeMenu=()=>{if(!menuButton||!nav)return;nav.classList.remove('is-open');menuButton.setAttribute('aria-expanded','false');menuButton.setAttribute('aria-label','મેનૂ ખોલો');};
   if(menuButton&&nav){menuButton.addEventListener('click',()=>{const opening=!nav.classList.contains('is-open');nav.classList.toggle('is-open',opening);menuButton.setAttribute('aria-expanded',String(opening));menuButton.setAttribute('aria-label',opening?'મેનૂ બંધ કરો':'મેનૂ ખોલો');});nav.querySelectorAll('a').forEach(link=>link.addEventListener('click',closeMenu));document.addEventListener('click',event=>{if(!event.target.closest('.topbar'))closeMenu();});document.addEventListener('keydown',event=>{if(event.key==='Escape')closeMenu();});window.addEventListener('resize',()=>{if(window.innerWidth>820)closeMenu();});}
