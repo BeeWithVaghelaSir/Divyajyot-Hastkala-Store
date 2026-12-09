@@ -1,6 +1,7 @@
 (() => {
   'use strict';
 
+  // Keep the business WhatsApp number in one place for product enquiries.
   const phone = '919106465665';
   const year = document.getElementById('year');
   const menuButton = document.querySelector('.menu');
@@ -70,6 +71,12 @@
       menuButton.setAttribute('aria-label', opening ? 'મેનૂ બંધ કરો' : 'મેનૂ ખોલો');
     });
     nav.querySelectorAll('a').forEach((link) => link.addEventListener('click', closeMenu));
+
+    // Close the mobile menu when the visitor taps outside the header.
+    document.addEventListener('click', (event) => {
+      if (!event.target.closest('.topbar')) closeMenu();
+    });
+
     document.addEventListener('keydown', (event) => {
       if (event.key === 'Escape') closeMenu();
     });
