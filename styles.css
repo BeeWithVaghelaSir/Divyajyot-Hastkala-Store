@@ -558,9 +558,14 @@ footer > a { color: var(--teal); font-size: 13px; font-weight: 700; white-space:
 .cart-row-actions{display:flex;align-items:center;gap:7px;margin-top:7px}
 .cart-row-actions button{border:1px solid #d8c9ae;background:#fff;border-radius:8px;padding:3px 9px;color:#064a45;cursor:pointer}
 .cart-remove{border:0!important;background:transparent!important;color:#a64b4b!important;font-size:12px}
-.cart-footer{border-top:1px solid #e6dac4;padding-top:16px}
-.cart-footer p{color:#68736e;font-size:13px;line-height:1.5}
-.checkout-btn{width:100%;border:0;cursor:pointer;justify-content:center}
+.cart-footer{border-top:1px solid #e6dac4;padding-top:12px;max-height:53vh;overflow:auto}
+.checkout-form p{color:#68736e;font-size:12px;line-height:1.45;margin:0 0 10px}
+.checkout-form label{display:block;color:#164e49;font-size:12px;font-weight:700;margin:8px 0 4px}
+.checkout-form input,.checkout-form textarea{display:block;width:100%;box-sizing:border-box;border:1px solid #dfd1ba;border-radius:9px;background:#fffefa;padding:9px 10px;color:#173d39;font:14px 'Hind Vadodara',sans-serif;outline:none}
+.checkout-form input:focus,.checkout-form textarea:focus{border-color:#0b7569;box-shadow:0 0 0 2px rgba(11,117,105,.12)}
+.checkout-form textarea{resize:vertical;min-height:54px}
+.checkout-two-col{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.checkout-btn{width:100%;border:0;cursor:pointer;justify-content:center;margin-top:12px}
 .checkout-btn:disabled{opacity:.45;cursor:not-allowed}
 @media(max-width:700px){.cart-trigger{padding:8px 11px;font-size:13px}.product-modal-panel{padding:22px 16px;border-radius:18px;margin:auto}.detail-layout{grid-template-columns:1fr;gap:18px}.detail-photo{min-height:210px;max-height:300px}.detail-photo img{max-height:300px}.detail-copy h2{font-size:27px}.cart-panel{padding:22px 18px}}
 @media(max-width:420px){.topbar .cart-trigger{font-size:0;gap:5px}.topbar .cart-count{font-size:12px}.product-modal-panel{padding-top:54px}}
