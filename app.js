@@ -22,15 +22,21 @@
   if (year) year.textContent = String(new Date().getFullYear());
   const updateCount = (count) => { if (collectionCount) collectionCount.textContent = `${count} હસ્તકલા ડિઝાઇન`; if (noResults) noResults.hidden = count !== 0; };
   const whatsapp = (message) => window.open(`https://wa.me/${phone}?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer');
-  const formatPrice = value => new Intl.NumberFormat('en-IN', {maximumFractionDigits: 0}).format(Number(value));
-  const activePrice = product => product && product.priceStatus === 'Active' && Number(product.sellingPrice) > 0;
+  const parsePrice = value => {
+    if (typeof value === 'number') return Number.isFinite(value) ? value : 0;
+    const normalized = String(value ?? '').replace(/[^0-9.-]/g, '');
+    const parsed = Number(normalized);
+    return Number.isFinite(parsed) ? parsed : 0;
+  };
+  const formatPrice = value => new Intl.NumberFormat('en-IN', {maximumFractionDigits: 0}).format(parsePrice(value));
+  const activePrice = product => product && product.priceStatus === 'Active' && parsePrice(product.sellingPrice) > 0;
   const priceLabel = product => activePrice(product) ? `₹${formatPrice(product.sellingPrice)}` : 'કિંમત WhatsApp પર કન્ફર્મ થશે';
   const updateDetailPrice = () => {
     const priceNode = modal?.querySelector('.detail-price');
     if (!priceNode || !activeProduct) return;
     if (activePrice(activeProduct)) {
-      const selling = Number(activeProduct.sellingPrice);
-      const original = Number(activeProduct.originalPrice);
+      const selling = parsePrice(activeProduct.sellingPrice);
+      const original = parsePrice(activeProduct.originalPrice);
       priceNode.textContent = original > selling ? `₹${formatPrice(selling)}  (મૂળ કિંમત ₹${formatPrice(original)})` : `₹${formatPrice(selling)}`;
     } else {
       priceNode.textContent = 'કિંમત જાણવા માટે WhatsApp પર સંપર્ક કરો';
@@ -40,21 +46,15 @@
     const callbackName = 'divyajyotProductPricingCallback';
     const script = document.createElement('script');
     let finished = false;
-    console.info('[Divyajot pricing] Request started');
-    const cleanup = () => {
-      script.remove();
-      try { delete window[callbackName]; } catch (_) { window[callbackName] = undefined; }
-    };
+    const cleanup = () => { script.remove(); try { delete window[callbackName]; } catch (_) { window[callbackName] = undefined; } };
     window[callbackName] = data => {
-      if (finished) return;
-      finished = true;
-      console.info('[Divyajot pricing] Callback received', data);
+      if (finished) return; finished = true;
       if (data && data.success && Array.isArray(data.products)) {
         data.products.forEach(item => {
           if (!item.productId) return;
           const pricing = {
-            sellingPrice: Number(item.sellingPrice) || 0,
-            originalPrice: Number(item.originalPrice) || 0,
+            sellingPrice: parsePrice(item.sellingPrice),
+            originalPrice: parsePrice(item.originalPrice),
             customisation: String(item.customisation || ''),
             pricingType: String(item.pricingType || ''),
             priceStatus: String(item.priceStatus || 'Pending')
@@ -65,22 +65,11 @@
         if (activeProduct) Object.assign(activeProduct, pricingById.get(activeProduct.productId) || {});
         updateDetailPrice();
         renderCart();
-        console.info('[Divyajot pricing] Active product pricing', activeProduct?.productId, pricingById.get(activeProduct?.productId));
-      } else {
-        console.error('[Divyajot pricing] API returned an unexpected response', data);
       }
       cleanup();
     };
-    script.onload = () => {
-      console.info('[Divyajot pricing] Script loaded; callback received:', finished);
-      if (!finished) console.warn('[Divyajot pricing] Script loaded without running the JSONP callback');
-    };
-    script.onerror = event => {
-      console.error('[Divyajot pricing] Script request failed', event);
-      if (!finished) { finished = true; cleanup(); }
-    };
+    script.onerror = () => { if (!finished) { finished = true; cleanup(); } };
     script.src = `${ORDER_SHEET_URL}?callback=${callbackName}&_=${Date.now()}`;
-    console.info('[Divyajot pricing] Loading URL', script.src);
     document.head.appendChild(script);
   }
   document.querySelectorAll('img').forEach(image => image.addEventListener('error', () => image.closest('.product-image, .hero-art, .about-photo-frame, .detail-photo')?.classList.add('image-missing'), {once:true}));
@@ -119,7 +108,6 @@
     const image = document.getElementById('detail-image'); image.src = activeProduct.image; image.alt = activeProduct.name;
     updateDetailPrice();
     quantityInput.value = '1'; modal.hidden = false; document.body.classList.add('store-modal-open');
-    loadProductPricing();
   };
   const closeDetails = () => { modal.hidden = true; document.body.classList.remove('store-modal-open'); };
   productCards.forEach(card => card.querySelector('.details-btn')?.addEventListener('click', () => openDetails(card)));
@@ -188,5 +176,5 @@ fetch(ORDER_SHEET_URL, {
 
   const closeMenu=()=>{if(!menuButton||!nav)return;nav.classList.remove('is-open');menuButton.setAttribute('aria-expanded','false');menuButton.setAttribute('aria-label','મેનૂ ખોલો');};
   if(menuButton&&nav){menuButton.addEventListener('click',()=>{const opening=!nav.classList.contains('is-open');nav.classList.toggle('is-open',opening);menuButton.setAttribute('aria-expanded',String(opening));menuButton.setAttribute('aria-label',opening?'મેનૂ બંધ કરો':'મેનૂ ખોલો');});nav.querySelectorAll('a').forEach(link=>link.addEventListener('click',closeMenu));document.addEventListener('click',event=>{if(!event.target.closest('.topbar'))closeMenu();});document.addEventListener('keydown',event=>{if(event.key==='Escape')closeMenu();});window.addEventListener('resize',()=>{if(window.innerWidth>820)closeMenu();});}
-  renderCart(); updateCount(productCards.length);
+  renderCart(); updateCount(productCards.length); loadProductPricing();
 })();
