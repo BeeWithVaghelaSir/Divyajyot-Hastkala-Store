@@ -100,8 +100,9 @@
   };
   function renderWebsiteProducts(items) {
     if (!productGrid || !Array.isArray(items) || !items.length) return false;
-    const published = items.filter(item => String(item.websiteStatus || '').trim().toLowerCase() === 'published');
-    if (!published.length) return false;
+    // Apps Script already filters websiteProducts to rows with Website Status = Published.
+    // The API payload does not need to repeat websiteStatus on each product object.
+    const published = items;
     published.forEach(item => websiteProductsById.set(String(item.productId), item));
     productGrid.replaceChildren(...published.map(makeProductCard));
     productCards = [...productGrid.querySelectorAll('.product-card')];
