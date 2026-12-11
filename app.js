@@ -43,8 +43,8 @@
     tag: card.querySelector('.tag')?.textContent.trim() || 'Handmade'
   }]));
   const websiteProductsById = new Map();
-  const PRODUCT_CACHE_KEY = 'divyajyot-website-products-v1';
-  const PRODUCT_CACHE_TTL = 5 * 60 * 1000; // 5 minutes; prices are refreshed in the background.
+  const PRODUCT_CACHE_KEY = 'divyajyot-website-products-v2';
+  const PRODUCT_CACHE_TTL = 30 * 1000; // 30 seconds; live Sheets data refreshes in the background.
   const categoryForWebsite = category => ({
     'Jhula Collection': 'swing',
     'Door Decor': 'toran',
