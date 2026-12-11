@@ -132,7 +132,8 @@
         priceStatus: String(item.priceStatus || 'Pending')
       });
     });
-    renderWebsiteProducts(data.websiteProducts);
+    const productsRendered = renderWebsiteProducts(data.websiteProducts);
+    if (productsRendered && productGrid) productGrid.style.visibility = 'visible';
     cart = cart.map(item => ({...item, ...(pricingById.get(item.productId || item.id) || {})}));
     if (activeProduct) Object.assign(activeProduct, pricingById.get(activeProduct.productId) || {});
     updateDetailPrice();
@@ -141,16 +142,21 @@
   }
 
   function loadProductPricing() {
-    // Show a recent verified snapshot immediately, then refresh it from Sheets.
+    // Load the live Google Sheets data first. Use the saved snapshot only if the live request fails.
+    if (productGrid) productGrid.style.visibility = 'hidden';
     let cached = null;
     try {
       const raw = localStorage.getItem(PRODUCT_CACHE_KEY);
       if (raw) cached = JSON.parse(raw);
     } catch (_) { cached = null; }
     const cacheAge = cached && Number.isFinite(cached.savedAt) ? Date.now() - cached.savedAt : Infinity;
-    if (cached && cacheAge >= 0 && cacheAge <= PRODUCT_CACHE_TTL && cached.data) {
+    const hasUsableCache = Boolean(cached && cacheAge >= 0 && cacheAge <= PRODUCT_CACHE_TTL && cached.data);
+    let cacheApplied = false;
+    const applyCachedFallback = () => {
+      if (cacheApplied || !hasUsableCache) return;
+      cacheApplied = true;
       applyProductData(cached.data, true);
-    }
+    };
 
     const callbackName = 'divyajyotProductPricingCallback';
     const script = document.createElement('script');
@@ -160,7 +166,11 @@
       try { delete window[callbackName]; } catch (_) { window[callbackName] = undefined; }
     };
     const timeout = window.setTimeout(() => {
-      if (!finished) { finished = true; cleanup(); }
+      if (!finished) {
+        finished = true;
+        cleanup();
+        applyCachedFallback();
+      }
     }, 12000);
     const finish = () => { window.clearTimeout(timeout); cleanup(); };
     window[callbackName] = data => {
@@ -171,11 +181,17 @@
         try {
           localStorage.setItem(PRODUCT_CACHE_KEY, JSON.stringify({savedAt: Date.now(), data}));
         } catch (_) { /* Storage may be unavailable or full; live data still works. */ }
+      } else {
+        applyCachedFallback();
       }
       finish();
     };
     script.onerror = () => {
-      if (!finished) { finished = true; finish(); }
+      if (!finished) {
+        finished = true;
+        finish();
+        applyCachedFallback();
+      }
     };
     script.src = `${ORDER_SHEET_URL}?callback=${callbackName}&_=${Date.now()}`;
     document.head.appendChild(script);
