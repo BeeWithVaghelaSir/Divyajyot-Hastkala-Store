@@ -40,9 +40,15 @@
     const callbackName = 'divyajyotProductPricingCallback';
     const script = document.createElement('script');
     let finished = false;
-    const cleanup = () => { script.remove(); try { delete window[callbackName]; } catch (_) { window[callbackName] = undefined; } };
+    console.info('[Divyajot pricing] Request started');
+    const cleanup = () => {
+      script.remove();
+      try { delete window[callbackName]; } catch (_) { window[callbackName] = undefined; }
+    };
     window[callbackName] = data => {
-      if (finished) return; finished = true;
+      if (finished) return;
+      finished = true;
+      console.info('[Divyajot pricing] Callback received', data);
       if (data && data.success && Array.isArray(data.products)) {
         data.products.forEach(item => {
           if (!item.productId) return;
@@ -59,11 +65,22 @@
         if (activeProduct) Object.assign(activeProduct, pricingById.get(activeProduct.productId) || {});
         updateDetailPrice();
         renderCart();
+        console.info('[Divyajot pricing] Active product pricing', activeProduct?.productId, pricingById.get(activeProduct?.productId));
+      } else {
+        console.error('[Divyajot pricing] API returned an unexpected response', data);
       }
       cleanup();
     };
-    script.onerror = () => { if (!finished) { finished = true; cleanup(); } };
+    script.onload = () => {
+      console.info('[Divyajot pricing] Script loaded; callback received:', finished);
+      if (!finished) console.warn('[Divyajot pricing] Script loaded without running the JSONP callback');
+    };
+    script.onerror = event => {
+      console.error('[Divyajot pricing] Script request failed', event);
+      if (!finished) { finished = true; cleanup(); }
+    };
     script.src = `${ORDER_SHEET_URL}?callback=${callbackName}&_=${Date.now()}`;
+    console.info('[Divyajot pricing] Loading URL', script.src);
     document.head.appendChild(script);
   }
   document.querySelectorAll('img').forEach(image => image.addEventListener('error', () => image.closest('.product-image, .hero-art, .about-photo-frame, .detail-photo')?.classList.add('image-missing'), {once:true}));
