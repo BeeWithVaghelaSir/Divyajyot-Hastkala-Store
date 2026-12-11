@@ -16,11 +16,56 @@
   const cartCount = document.querySelector('.cart-count');
   const quantityInput = document.getElementById('detail-quantity');
   let activeProduct = null;
+  const pricingById = new Map();
   let cart = [];
   try { cart = JSON.parse(localStorage.getItem('divyajyot-cart-v1') || '[]'); if (!Array.isArray(cart)) cart = []; } catch (_) { cart = []; }
   if (year) year.textContent = String(new Date().getFullYear());
   const updateCount = (count) => { if (collectionCount) collectionCount.textContent = `${count} હસ્તકલા ડિઝાઇન`; if (noResults) noResults.hidden = count !== 0; };
   const whatsapp = (message) => window.open(`https://wa.me/${phone}?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer');
+  const formatPrice = value => new Intl.NumberFormat('en-IN', {maximumFractionDigits: 0}).format(Number(value));
+  const activePrice = product => product && product.priceStatus === 'Active' && Number(product.sellingPrice) > 0;
+  const priceLabel = product => activePrice(product) ? `₹${formatPrice(product.sellingPrice)}` : 'કિંમત WhatsApp પર કન્ફર્મ થશે';
+  const updateDetailPrice = () => {
+    const priceNode = modal?.querySelector('.detail-price');
+    if (!priceNode || !activeProduct) return;
+    if (activePrice(activeProduct)) {
+      const selling = Number(activeProduct.sellingPrice);
+      const original = Number(activeProduct.originalPrice);
+      priceNode.textContent = original > selling ? `₹${formatPrice(selling)}  (મૂળ કિંમત ₹${formatPrice(original)})` : `₹${formatPrice(selling)}`;
+    } else {
+      priceNode.textContent = 'કિંમત જાણવા માટે WhatsApp પર સંપર્ક કરો';
+    }
+  };
+  function loadProductPricing() {
+    const callbackName = 'divyajyotProductPricingCallback';
+    const script = document.createElement('script');
+    let finished = false;
+    const cleanup = () => { script.remove(); try { delete window[callbackName]; } catch (_) { window[callbackName] = undefined; } };
+    window[callbackName] = data => {
+      if (finished) return; finished = true;
+      if (data && data.success && Array.isArray(data.products)) {
+        data.products.forEach(item => {
+          if (!item.productId) return;
+          const pricing = {
+            sellingPrice: Number(item.sellingPrice) || 0,
+            originalPrice: Number(item.originalPrice) || 0,
+            customisation: String(item.customisation || ''),
+            pricingType: String(item.pricingType || ''),
+            priceStatus: String(item.priceStatus || 'Pending')
+          };
+          pricingById.set(item.productId, pricing);
+        });
+        cart = cart.map(item => ({...item, ...(pricingById.get(item.productId || item.id) || {})}));
+        if (activeProduct) Object.assign(activeProduct, pricingById.get(activeProduct.productId) || {});
+        updateDetailPrice();
+        renderCart();
+      }
+      cleanup();
+    };
+    script.onerror = () => { if (!finished) { finished = true; cleanup(); } };
+    script.src = `${ORDER_SHEET_URL}?callback=${callbackName}&_=${Date.now()}`;
+    document.head.appendChild(script);
+  }
   document.querySelectorAll('img').forEach(image => image.addEventListener('error', () => image.closest('.product-image, .hero-art, .about-photo-frame, .detail-photo')?.classList.add('image-missing'), {once:true}));
 
   filterButtons.forEach(button => button.addEventListener('click', () => {
@@ -37,7 +82,8 @@
     name: card.querySelector('h3')?.textContent.trim() || 'હસ્તકલા પ્રોડક્ટ',
     description: card.querySelector('.product-info p')?.textContent.trim() || 'હાથથી બનાવેલી Divyajyot Hastkala ડિઝાઇન.',
     image: card.querySelector('img')?.getAttribute('src') || '',
-    category: card.dataset.category || 'handmade'
+    category: card.dataset.category || 'handmade',
+    ...(pricingById.get(card.dataset.productId || '') || {})
   });
 
   // Upgrade any previously saved cart entries with the new stable Product IDs.
@@ -54,6 +100,7 @@
     document.getElementById('detail-title').textContent = activeProduct.name;
     document.getElementById('detail-description').textContent = activeProduct.description;
     const image = document.getElementById('detail-image'); image.src = activeProduct.image; image.alt = activeProduct.name;
+    updateDetailPrice();
     quantityInput.value = '1'; modal.hidden = false; document.body.classList.add('store-modal-open');
   };
   const closeDetails = () => { modal.hidden = true; document.body.classList.remove('store-modal-open'); };
@@ -74,7 +121,7 @@
     const checkout=document.querySelector('.checkout-btn'); if(checkout) checkout.disabled=cart.length===0;
     if(!cartItems) return;
     if(!cart.length){cartItems.innerHTML='<p class="cart-empty">હજુ સુધી કાર્ટમાં કોઈ પ્રોડક્ટ ઉમેરાઈ નથી.</p>';return;}
-    cartItems.innerHTML=cart.map((item,index)=>`<article class="cart-row"><img src="${escapeAttr(item.image)}" alt="${escapeAttr(item.name)}"><div><h3>${escapeHtml(item.name)}</h3><small>કિંમત WhatsApp પર કન્ફર્મ થશે</small><div class="cart-row-actions"><button type="button" data-cart-action="minus" data-index="${index}" aria-label="એક ઓછું">−</button><b>${item.quantity}</b><button type="button" data-cart-action="plus" data-index="${index}" aria-label="એક વધારે">+</button><button class="cart-remove" type="button" data-cart-action="remove" data-index="${index}">દૂર કરો</button></div></div></article>`).join('');
+    cartItems.innerHTML=cart.map((item,index)=>`<article class="cart-row"><img src="${escapeAttr(item.image)}" alt="${escapeAttr(item.name)}"><div><h3>${escapeHtml(item.name)}</h3><small>${escapeHtml(priceLabel(item))}</small><div class="cart-row-actions"><button type="button" data-cart-action="minus" data-index="${index}" aria-label="એક ઓછું">−</button><b>${item.quantity}</b><button type="button" data-cart-action="plus" data-index="${index}" aria-label="એક વધારે">+</button><button class="cart-remove" type="button" data-cart-action="remove" data-index="${index}">દૂર કરો</button></div></div></article>`).join('');
   }
   function escapeHtml(value){return String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
   function escapeAttr(value){return escapeHtml(value);}
@@ -123,5 +170,5 @@ fetch(ORDER_SHEET_URL, {
 
   const closeMenu=()=>{if(!menuButton||!nav)return;nav.classList.remove('is-open');menuButton.setAttribute('aria-expanded','false');menuButton.setAttribute('aria-label','મેનૂ ખોલો');};
   if(menuButton&&nav){menuButton.addEventListener('click',()=>{const opening=!nav.classList.contains('is-open');nav.classList.toggle('is-open',opening);menuButton.setAttribute('aria-expanded',String(opening));menuButton.setAttribute('aria-label',opening?'મેનૂ બંધ કરો':'મેનૂ ખોલો');});nav.querySelectorAll('a').forEach(link=>link.addEventListener('click',closeMenu));document.addEventListener('click',event=>{if(!event.target.closest('.topbar'))closeMenu();});document.addEventListener('keydown',event=>{if(event.key==='Escape')closeMenu();});window.addEventListener('resize',()=>{if(window.innerWidth>820)closeMenu();});}
-  renderCart(); updateCount(productCards.length);
+  renderCart(); updateCount(productCards.length); loadProductPricing();
 })();
