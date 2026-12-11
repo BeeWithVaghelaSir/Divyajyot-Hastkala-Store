@@ -43,6 +43,8 @@
     tag: card.querySelector('.tag')?.textContent.trim() || 'Handmade'
   }]));
   const websiteProductsById = new Map();
+  const PRODUCT_CACHE_KEY = 'divyajyot-website-products-v1';
+  const PRODUCT_CACHE_TTL = 5 * 60 * 1000; // 5 minutes; prices are refreshed in the background.
   const categoryForWebsite = category => ({
     'Jhula Collection': 'swing',
     'Door Decor': 'toran',
@@ -117,34 +119,64 @@
     return true;
   }
 
+  function applyProductData(data, fromCache = false) {
+    if (!data || !Array.isArray(data.products) || !Array.isArray(data.websiteProducts)) return false;
+    pricingById.clear();
+    data.products.forEach(item => {
+      if (!item.productId) return;
+      pricingById.set(item.productId, {
+        sellingPrice: Number(item.sellingPrice) || 0,
+        originalPrice: Number(item.originalPrice) || 0,
+        customisation: String(item.customisation || ''),
+        pricingType: String(item.pricingType || ''),
+        priceStatus: String(item.priceStatus || 'Pending')
+      });
+    });
+    renderWebsiteProducts(data.websiteProducts);
+    cart = cart.map(item => ({...item, ...(pricingById.get(item.productId || item.id) || {})}));
+    if (activeProduct) Object.assign(activeProduct, pricingById.get(activeProduct.productId) || {});
+    updateDetailPrice();
+    renderCart();
+    return true;
+  }
+
   function loadProductPricing() {
+    // Show a recent verified snapshot immediately, then refresh it from Sheets.
+    let cached = null;
+    try {
+      const raw = localStorage.getItem(PRODUCT_CACHE_KEY);
+      if (raw) cached = JSON.parse(raw);
+    } catch (_) { cached = null; }
+    const cacheAge = cached && Number.isFinite(cached.savedAt) ? Date.now() - cached.savedAt : Infinity;
+    if (cached && cacheAge >= 0 && cacheAge <= PRODUCT_CACHE_TTL && cached.data) {
+      applyProductData(cached.data, true);
+    }
+
     const callbackName = 'divyajyotProductPricingCallback';
     const script = document.createElement('script');
     let finished = false;
-    const cleanup = () => { script.remove(); try { delete window[callbackName]; } catch (_) { window[callbackName] = undefined; } };
-    window[callbackName] = data => {
-      if (finished) return; finished = true;
-      if (data && data.success && Array.isArray(data.products)) {
-        data.products.forEach(item => {
-          if (!item.productId) return;
-          const pricing = {
-            sellingPrice: Number(item.sellingPrice) || 0,
-            originalPrice: Number(item.originalPrice) || 0,
-            customisation: String(item.customisation || ''),
-            pricingType: String(item.pricingType || ''),
-            priceStatus: String(item.priceStatus || 'Pending')
-          };
-          pricingById.set(item.productId, pricing);
-        });
-        renderWebsiteProducts(data.websiteProducts);
-        cart = cart.map(item => ({...item, ...(pricingById.get(item.productId || item.id) || {})}));
-        if (activeProduct) Object.assign(activeProduct, pricingById.get(activeProduct.productId) || {});
-        updateDetailPrice();
-        renderCart();
-      }
-      cleanup();
+    const cleanup = () => {
+      script.remove();
+      try { delete window[callbackName]; } catch (_) { window[callbackName] = undefined; }
     };
-    script.onerror = () => { if (!finished) { finished = true; cleanup(); } };
+    const timeout = window.setTimeout(() => {
+      if (!finished) { finished = true; cleanup(); }
+    }, 12000);
+    const finish = () => { window.clearTimeout(timeout); cleanup(); };
+    window[callbackName] = data => {
+      if (finished) return;
+      finished = true;
+      if (data && data.success && Array.isArray(data.products) && Array.isArray(data.websiteProducts)) {
+        applyProductData(data, false);
+        try {
+          localStorage.setItem(PRODUCT_CACHE_KEY, JSON.stringify({savedAt: Date.now(), data}));
+        } catch (_) { /* Storage may be unavailable or full; live data still works. */ }
+      }
+      finish();
+    };
+    script.onerror = () => {
+      if (!finished) { finished = true; finish(); }
+    };
     script.src = `${ORDER_SHEET_URL}?callback=${callbackName}&_=${Date.now()}`;
     document.head.appendChild(script);
   }
