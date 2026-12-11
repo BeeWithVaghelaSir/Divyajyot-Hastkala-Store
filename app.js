@@ -6,7 +6,7 @@
   const menuButton = document.querySelector('.menu');
   const nav = document.getElementById('site-nav');
   const filterButtons = [...document.querySelectorAll('.filter')];
-  const productCards = [...document.querySelectorAll('.product-card')];
+  let productCards = [...document.querySelectorAll('.product-card')];
   const noResults = document.querySelector('.no-results');
   const collectionCount = document.querySelector('.collection-count');
   const modal = document.getElementById('product-modal');
@@ -22,26 +22,100 @@
   if (year) year.textContent = String(new Date().getFullYear());
   const updateCount = (count) => { if (collectionCount) collectionCount.textContent = `${count} હસ્તકલા ડિઝાઇન`; if (noResults) noResults.hidden = count !== 0; };
   const whatsapp = (message) => window.open(`https://wa.me/${phone}?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer');
-  const parsePrice = value => {
-    if (typeof value === 'number') return Number.isFinite(value) ? value : 0;
-    const normalized = String(value ?? '').replace(/[^0-9.-]/g, '');
-    const parsed = Number(normalized);
-    return Number.isFinite(parsed) ? parsed : 0;
-  };
-  const formatPrice = value => new Intl.NumberFormat('en-IN', {maximumFractionDigits: 0}).format(parsePrice(value));
-  const activePrice = product => product && product.priceStatus === 'Active' && parsePrice(product.sellingPrice) > 0;
+  const formatPrice = value => new Intl.NumberFormat('en-IN', {maximumFractionDigits: 0}).format(Number(value));
+  const activePrice = product => product && product.priceStatus === 'Active' && Number(product.sellingPrice) > 0;
   const priceLabel = product => activePrice(product) ? `₹${formatPrice(product.sellingPrice)}` : 'કિંમત WhatsApp પર કન્ફર્મ થશે';
   const updateDetailPrice = () => {
     const priceNode = modal?.querySelector('.detail-price');
     if (!priceNode || !activeProduct) return;
     if (activePrice(activeProduct)) {
-      const selling = parsePrice(activeProduct.sellingPrice);
-      const original = parsePrice(activeProduct.originalPrice);
+      const selling = Number(activeProduct.sellingPrice);
+      const original = Number(activeProduct.originalPrice);
       priceNode.textContent = original > selling ? `₹${formatPrice(selling)}  (મૂળ કિંમત ₹${formatPrice(original)})` : `₹${formatPrice(selling)}`;
     } else {
       priceNode.textContent = 'કિંમત જાણવા માટે WhatsApp પર સંપર્ક કરો';
     }
   };
+  const productGrid = document.querySelector('.product-grid');
+  const staticProductFallbacks = new Map(productCards.map(card => [card.dataset.productId, {
+    image: card.querySelector('img')?.getAttribute('src') || '',
+    description: card.querySelector('.product-info p')?.textContent.trim() || '',
+    tag: card.querySelector('.tag')?.textContent.trim() || 'Handmade'
+  }]));
+  const websiteProductsById = new Map();
+  const categoryForWebsite = category => ({
+    'Jhula Collection': 'swing',
+    'Door Decor': 'toran',
+    'Decor Hanging': 'hanging',
+    'Wall Decor': 'hanging',
+    'Handmade Bags': 'bags'
+  })[String(category || '').trim()] || 'hanging';
+  const makeProductCard = item => {
+    const id = String(item.productId || '').trim();
+    const fallback = staticProductFallbacks.get(id) || {};
+    const name = String(item.nameGujarati || item.nameEnglish || 'હસ્તકલા પ્રોડક્ટ').trim();
+    const category = categoryForWebsite(item.category);
+    const imageUrl = String(item.mainImageUrl || '').trim() || fallback.image || '';
+    const description = String(item.shortDescription || '').trim() || fallback.description || 'હાથથી બનાવેલી Divyajyot Hastkala ડિઝાઇન.';
+    const card = document.createElement('article');
+    card.className = 'product-card';
+    card.dataset.productId = id;
+    card.dataset.category = category;
+    card._websiteProduct = item;
+
+    const imageWrap = document.createElement('div');
+    imageWrap.className = 'product-image';
+    imageWrap.dataset.placeholder = name;
+    const image = document.createElement('img');
+    image.alt = name;
+    image.loading = 'lazy';
+    image.decoding = 'async';
+    if (imageUrl) image.src = imageUrl;
+    image.addEventListener('error', () => imageWrap.classList.add('image-missing'), {once:true});
+    imageWrap.appendChild(image);
+    const tagText = item.featuredProduct === 'Yes' ? 'Featured' : (fallback.tag || 'Handmade');
+    const tag = document.createElement('span');
+    tag.className = 'tag';
+    tag.textContent = tagText;
+    imageWrap.appendChild(tag);
+
+    const info = document.createElement('div');
+    info.className = 'product-info';
+    const categoryLabel = document.createElement('small');
+    categoryLabel.textContent = String(item.category || 'HANDMADE').toUpperCase();
+    const heading = document.createElement('h3');
+    heading.textContent = name;
+    const summary = document.createElement('p');
+    summary.textContent = description;
+    const details = document.createElement('button');
+    details.type = 'button';
+    details.className = 'details-btn';
+    details.dataset.product = name;
+    details.setAttribute('aria-label', `વિગતો જુઓ: ${name}`);
+    details.textContent = 'વિગતો જુઓ ↗';
+    details.addEventListener('click', () => openDetails(card));
+    info.append(categoryLabel, heading, summary, details);
+    card.append(imageWrap, info);
+    return card;
+  };
+  function renderWebsiteProducts(items) {
+    if (!productGrid || !Array.isArray(items) || !items.length) return false;
+    const published = items.filter(item => String(item.websiteStatus || '').trim().toLowerCase() === 'published');
+    if (!published.length) return false;
+    published.forEach(item => websiteProductsById.set(String(item.productId), item));
+    productGrid.replaceChildren(...published.map(makeProductCard));
+    productCards = [...productGrid.querySelectorAll('.product-card')];
+    const activeFilter = document.querySelector('.filter.active')?.dataset.filter || 'all';
+    let visible = 0;
+    productCards.forEach(card => {
+      const show = activeFilter === 'all' || card.dataset.category === activeFilter;
+      card.hidden = !show;
+      if (show) visible++;
+    });
+    updateCount(visible);
+    return true;
+  }
+
   function loadProductPricing() {
     const callbackName = 'divyajyotProductPricingCallback';
     const script = document.createElement('script');
@@ -53,14 +127,15 @@
         data.products.forEach(item => {
           if (!item.productId) return;
           const pricing = {
-            sellingPrice: parsePrice(item.sellingPrice),
-            originalPrice: parsePrice(item.originalPrice),
+            sellingPrice: Number(item.sellingPrice) || 0,
+            originalPrice: Number(item.originalPrice) || 0,
             customisation: String(item.customisation || ''),
             pricingType: String(item.pricingType || ''),
             priceStatus: String(item.priceStatus || 'Pending')
           };
           pricingById.set(item.productId, pricing);
         });
+        renderWebsiteProducts(data.websiteProducts);
         cart = cart.map(item => ({...item, ...(pricingById.get(item.productId || item.id) || {})}));
         if (activeProduct) Object.assign(activeProduct, pricingById.get(activeProduct.productId) || {});
         updateDetailPrice();
@@ -82,15 +157,18 @@
     updateCount(visible);
   }));
 
-  const productFromCard = card => ({
-    id: card.dataset.productId || card.querySelector('h3')?.textContent.trim(),
-    productId: card.dataset.productId || '',
-    name: card.querySelector('h3')?.textContent.trim() || 'હસ્તકલા પ્રોડક્ટ',
-    description: card.querySelector('.product-info p')?.textContent.trim() || 'હાથથી બનાવેલી Divyajyot Hastkala ડિઝાઇન.',
-    image: card.querySelector('img')?.getAttribute('src') || '',
-    category: card.dataset.category || 'handmade',
-    ...(pricingById.get(card.dataset.productId || '') || {})
-  });
+  const productFromCard = card => {
+    const sheetProduct = card._websiteProduct || websiteProductsById.get(card.dataset.productId) || {};
+    return {
+      id: card.dataset.productId || card.querySelector('h3')?.textContent.trim(),
+      productId: card.dataset.productId || '',
+      name: card.querySelector('h3')?.textContent.trim() || 'હસ્તકલા પ્રોડક્ટ',
+      description: String(sheetProduct.fullDescription || sheetProduct.shortDescription || card.querySelector('.product-info p')?.textContent.trim() || 'હાથથી બનાવેલી Divyajyot Hastkala ડિઝાઇન.'),
+      image: card.querySelector('img')?.getAttribute('src') || '',
+      category: card.dataset.category || 'handmade',
+      ...(pricingById.get(card.dataset.productId || '') || {})
+    };
+  };
 
   // Upgrade any previously saved cart entries with the new stable Product IDs.
   const productByName = new Map(productCards.map(card => {
