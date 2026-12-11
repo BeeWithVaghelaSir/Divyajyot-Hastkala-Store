@@ -11,6 +11,16 @@
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
 <link href="https://fonts.googleapis.com/css2?family=Hind+Vadodara:wght@400;500;600;700&amp;family=Playfair+Display:wght@600;700&amp;display=swap" rel="stylesheet"/>
 <link href="styles.css?v=7" rel="stylesheet"/>
+<style>
+/* Washable-care badge: brand-matched and responsive */
+.washable-care{margin:16px 0;padding:14px 16px;border:1px solid #d8c18a;border-left:4px solid #064A45;border-radius:14px;background:linear-gradient(135deg,#fffdf5 0%,#f5f0df 100%);color:#173f3b;font-family:'Hind Vadodara',sans-serif;font-size:14px;line-height:1.55}
+.washable-care-title{display:flex;align-items:center;gap:8px;margin-bottom:6px;color:#064A45;font-weight:700;font-size:16px}
+.washable-care-title span{color:#b58a36}
+.washable-care p{margin:0 0 7px}
+.washable-care ul{margin:0;padding-left:19px}
+.washable-care li{margin:3px 0}
+@media(max-width:600px){.washable-care{padding:12px;font-size:13px}.washable-care-title{font-size:15px}}
+</style>
 </head>
 <body>
 <header class="topbar">
@@ -212,6 +222,15 @@
 <h2 id="detail-title"></h2>
 <p id="detail-description"></p>
 <p class="detail-price">કિંમત જાણવા માટે WhatsApp પર સંપર્ક કરો</p>
+<div class="washable-care" aria-label="પ્રોડક્ટની સંભાળ અને સફાઈ">
+  <div class="washable-care-title"><span aria-hidden="true">✦</span> Washable Handmade Macramé</div>
+  <p>અમારી હાલની લોન્ચ થયેલી તમામ Macramé પ્રોડક્ટ્સ જરૂર મુજબ હળવા સાબુ અને પાણીથી ધોઈ શકાય છે.</p>
+  <ul>
+    <li>હળવા હાથે સાફ કરો; જોરથી ઘસશો નહીં.</li>
+    <li>ધોયા પછી છાયામાં સારી રીતે સૂકવો.</li>
+    <li>સંપૂર્ણ સૂકાયા પછી સૂકી અને હવાદાર જગ્યાએ રાખો.</li>
+  </ul>
+</div>
 <label class="quantity-label" for="detail-quantity">જથ્થો</label>
 <div class="quantity-control"><button aria-label="એક ઓછું" data-quantity="minus" type="button">−</button><input id="detail-quantity" max="20" min="1" type="number" value="1"/><button aria-label="એક વધારે" data-quantity="plus" type="button">+</button></div>
 <button class="btn primary add-cart-btn" type="button">કાર્ટમાં ઉમેરો</button>
@@ -239,6 +258,6 @@
 </form>
 </div>
 </aside><div class="cart-backdrop" hidden=""></div><a aria-label="WhatsApp પર સંપર્ક કરો" class="whatsapp-float" href="https://wa.me/919106465665" rel="noopener noreferrer" target="_blank">☏</a>
-<script defer="" src="app.js?v=10"></script>
+<script defer="" src="app.js?v=7"></script>
 </body>
 </html>
