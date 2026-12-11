@@ -102,6 +102,7 @@
     const image = document.getElementById('detail-image'); image.src = activeProduct.image; image.alt = activeProduct.name;
     updateDetailPrice();
     quantityInput.value = '1'; modal.hidden = false; document.body.classList.add('store-modal-open');
+    loadProductPricing();
   };
   const closeDetails = () => { modal.hidden = true; document.body.classList.remove('store-modal-open'); };
   productCards.forEach(card => card.querySelector('.details-btn')?.addEventListener('click', () => openDetails(card)));
@@ -170,5 +171,5 @@ fetch(ORDER_SHEET_URL, {
 
   const closeMenu=()=>{if(!menuButton||!nav)return;nav.classList.remove('is-open');menuButton.setAttribute('aria-expanded','false');menuButton.setAttribute('aria-label','મેનૂ ખોલો');};
   if(menuButton&&nav){menuButton.addEventListener('click',()=>{const opening=!nav.classList.contains('is-open');nav.classList.toggle('is-open',opening);menuButton.setAttribute('aria-expanded',String(opening));menuButton.setAttribute('aria-label',opening?'મેનૂ બંધ કરો':'મેનૂ ખોલો');});nav.querySelectorAll('a').forEach(link=>link.addEventListener('click',closeMenu));document.addEventListener('click',event=>{if(!event.target.closest('.topbar'))closeMenu();});document.addEventListener('keydown',event=>{if(event.key==='Escape')closeMenu();});window.addEventListener('resize',()=>{if(window.innerWidth>820)closeMenu();});}
-  renderCart(); updateCount(productCards.length); loadProductPricing();
+  renderCart(); updateCount(productCards.length);
 })();
