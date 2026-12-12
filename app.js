@@ -155,6 +155,7 @@ originalPrice: parsePrice(item.originalPrice),
     });
     const productsRendered = renderWebsiteProducts(data.websiteProducts);
     if (productsRendered && productGrid) productGrid.style.visibility = 'visible';
+    populateReviewProducts();
     cart = cart.map(item => ({...item, ...(pricingById.get(item.productId || item.id) || {})}));
     if (activeProduct) Object.assign(activeProduct, pricingById.get(activeProduct.productId) || {});
     updateDetailPrice();
@@ -357,6 +358,114 @@ fetch(ORDER_SHEET_URL, {
     const message=`નમસ્તે Divyajyot Hastkala, હું નીચે મુજબ ઓર્ડર આપવા ઇચ્છું છું.\n\nઓર્ડર રેફરન્સ: ${orderId}\n\nગ્રાહકનું નામ: ${customer.name}\nમોબાઇલ: ${customer.phone}\nસરનામું: ${customer.address}, ${customer.city} - ${customer.pincode}\n\nપ્રોડક્ટ્સ:\n${lines}\n\nકૃપા કરીને કુલ કિંમત, ઉપલબ્ધતા, ડિલિવરી ચાર્જ અને અંદાજિત ડિલિવરી સમયની પુષ્ટિ કરશો. આ મેસેજ મોકલ્યા પછી ઓર્ડર કન્ફર્મેશન આપશો.`;
     whatsapp(message);
   });
+
+  // CUSTOMER REVIEWS V2 — separate API; existing Order Management remains untouched.
+  const REVIEW_API_URL = 'https://script.google.com/macros/s/AKfycby9OnYrx3rh1wR_jA7_5A4BCRXTIUUlW1A9T4mkXCclIxvUzxTHP87QRocQykk_S7LJ0Q/exec';
+  const reviewList=document.getElementById('reviews-list'), reviewForm=document.getElementById('customer-review-form');
+  const reviewMessage=document.getElementById('review-form-message'), reviewProductSelect=document.getElementById('review-product');
+  const reviewMobileInput=document.getElementById('review-mobile'), reviewPhotoInput=document.getElementById('review-photo');
+  const reviewPhotoConsent=document.getElementById('review-photo-consent');
+  let reviewPopupTimer=null, reviewPopupInterval=null;
+  let currentReviewPopupItem=null, reviewFormInView=false, reviewPopupDismissed=false;
+
+  function reviewAvatar(item){
+    const wrap=document.createElement('div'); wrap.className='review-avatar';
+    if(item.photoUrl){
+      const img=document.createElement('img'); img.src=item.photoUrl; img.alt=(item.customerName||'ગ્રાહક')+' નો ફોટો';
+      img.loading='lazy'; img.referrerPolicy='no-referrer';
+      img.onerror=()=>{wrap.replaceChildren();wrap.textContent=(item.customerName||'ગ્રાહક').trim().charAt(0)||'ગ્રા';wrap.classList.add('review-avatar-fallback');};
+      wrap.appendChild(img);
+    }else{wrap.textContent=(item.customerName||'ગ્રાહક').trim().charAt(0)||'ગ્રા';wrap.classList.add('review-avatar-fallback');}
+    return wrap;
+  }
+  function reviewIdentity(item,popup=false){
+    const box=document.createElement('div');box.className=popup?'review-popup-identity':'review-identity';box.appendChild(reviewAvatar(item));
+    const meta=document.createElement('div');meta.className='review-identity-details';
+    const name=document.createElement('strong');name.textContent=item.customerName||'ગ્રાહક';meta.appendChild(name);
+    if(item.district){const district=document.createElement('small');district.textContent=item.district;meta.appendChild(district);}
+    box.appendChild(meta);return box;
+  }
+  function reviewStars(item){const stars=document.createElement('div');stars.className='review-card-stars';const n=Math.max(0,Math.min(5,Number(item.rating)||0));stars.textContent='★'.repeat(n)+'☆'.repeat(5-n);return stars;}
+  function renderReviewCard(item){
+    const card=document.createElement('article');card.className='review-card';
+    const top=document.createElement('div');top.className='review-card-top';top.appendChild(reviewIdentity(item));
+    const verified=document.createElement('span');verified.className='review-verified';verified.textContent='✓ ખરીદી ચકાસેલ';top.appendChild(verified);
+    const product=document.createElement('small');product.className='review-product-name';product.textContent=item.productName||'ખરીદેલી પ્રોડક્ટ';
+    const body=document.createElement('p');body.textContent=item.reviewText||'';
+    card.append(top,reviewStars(item),product,body);return card;
+  }
+  function stopReviewPopup(){if(reviewPopupTimer)clearTimeout(reviewPopupTimer);if(reviewPopupInterval)clearInterval(reviewPopupInterval);reviewPopupTimer=reviewPopupInterval=null;}
+  function showReviewPopup(item){
+    currentReviewPopupItem=item;
+    let popup=document.getElementById('customer-review-popup');
+    if(!popup){popup=document.createElement('aside');popup.id='customer-review-popup';popup.className='customer-review-popup';popup.setAttribute('aria-live','polite');
+      popup.innerHTML='<button type="button" class="review-popup-close" aria-label="બંધ કરો">×</button><div class="review-popup-content"></div>';document.body.appendChild(popup);
+      popup.querySelector('.review-popup-close').addEventListener('click',()=>{reviewPopupDismissed=true;popup.hidden=true;stopReviewPopup();});}
+    const content=popup.querySelector('.review-popup-content');content.replaceChildren();
+    const product=document.createElement('small');product.className='review-product-name';product.textContent=item.productName||'ખરીદેલી પ્રોડક્ટ';
+    const body=document.createElement('p');body.className='review-popup-text';body.textContent=item.reviewText||'';
+    content.append(reviewIdentity(item,true),reviewStars(item),product,body);
+    const isMobile=window.matchMedia('(max-width: 560px)').matches;
+    popup.hidden=reviewPopupDismissed || (isMobile && reviewFormInView);
+  }
+  function startReviewPopup(items){stopReviewPopup();if(!items.length)return;let i=0;
+    reviewPopupTimer=setTimeout(()=>{showReviewPopup(items[i]);reviewPopupInterval=setInterval(()=>{i=(i+1)%items.length;showReviewPopup(items[i]);},3000);},3000);}
+  function loadApprovedReviews(){
+    if(!reviewList)return;
+    if(reviewForm && 'IntersectionObserver' in window){
+      const formCard=reviewForm.closest('.review-form-card') || reviewForm;
+      const formObserver=new IntersectionObserver(entries=>{
+        reviewFormInView=entries.some(entry=>entry.isIntersecting);
+        if(!window.matchMedia('(max-width: 560px)').matches)return;
+        const popup=document.getElementById('customer-review-popup');
+        if(reviewFormInView){if(popup)popup.hidden=true;}
+        else if(currentReviewPopupItem && !reviewPopupDismissed){showReviewPopup(currentReviewPopupItem);}
+      },{threshold:0.01});
+      formObserver.observe(formCard);
+    }const callbackName='divyajyotApprovedReviewsCallback',script=document.createElement('script');let done=false;
+    const cleanup=()=>{script.remove();try{delete window[callbackName];}catch(_){window[callbackName]=undefined;}};
+    const timeout=setTimeout(()=>{if(done)return;done=true;cleanup();reviewList.innerHTML='<p class="reviews-empty">Reviews હાલમાં લોડ થઈ શક્યા નથી. કૃપા કરીને થોડી વાર પછી ફરી પ્રયાસ કરો.</p>';},15000);
+    window[callbackName]=data=>{if(done)return;done=true;clearTimeout(timeout);cleanup();
+      if(!data||!data.success||!Array.isArray(data.reviews)){reviewList.innerHTML='<p class="reviews-empty">Reviews લોડ કરવામાં સમસ્યા આવી.</p>';return;}
+      const reviews=data.reviews,count=document.getElementById('reviews-count'),avg=document.getElementById('reviews-average'),stars=document.getElementById('reviews-average-stars');
+      if(count)count.textContent=`${reviews.length} ગ્રાહક Reviews`;
+      if(reviews.length){const mean=reviews.reduce((s,x)=>s+(Number(x.rating)||0),0)/reviews.length;
+        if(avg)avg.textContent=mean.toFixed(1);if(stars)stars.textContent='★'.repeat(Math.round(mean))+'☆'.repeat(5-Math.round(mean));
+        reviewList.replaceChildren(...reviews.slice(0,12).map(renderReviewCard));startReviewPopup(reviews.slice(0,3));
+      }else{if(avg)avg.textContent='—';if(stars)stars.textContent='☆☆☆☆☆';reviewList.innerHTML='<p class="reviews-empty">હજુ સુધી કોઈ Approved Review નથી. તમારો અનુભવ સૌપ્રથમ શેર કરો!</p>';}
+    };
+    script.onerror=()=>{if(done)return;done=true;clearTimeout(timeout);cleanup();reviewList.innerHTML='<p class="reviews-empty">Reviews લોડ કરવામાં સમસ્યા આવી.</p>';};
+    script.src=`${REVIEW_API_URL}?callback=${callbackName}&_=${Date.now()}`;document.head.appendChild(script);
+  }
+  function populateReviewProducts(){
+    if(!reviewProductSelect)return;const products=[...productCards].map(card=>({id:String(card.dataset.productId||'').trim(),name:card.querySelector('h3')?.textContent.trim()||card.dataset.productId})).filter(x=>/^DH-\d{3}$/.test(x.id));
+    reviewProductSelect.replaceChildren(new Option('ખરીદેલી પ્રોડક્ટ પસંદ કરો',''));products.forEach(x=>reviewProductSelect.add(new Option(x.name,x.id)));
+  }
+  reviewPhotoInput?.addEventListener('change',()=>{
+    const file=reviewPhotoInput.files?.[0],has=Boolean(file);
+    if(reviewPhotoConsent){reviewPhotoConsent.disabled=!has;reviewPhotoConsent.required=has;if(!has)reviewPhotoConsent.checked=false;}
+    if(has&&(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>1500000)){
+      alert('JPG, PNG અથવા WEBP ફોટો પસંદ કરો. મહત્તમ સાઇઝ 1.5 MB છે.');reviewPhotoInput.value='';
+      reviewPhotoConsent.disabled=true;reviewPhotoConsent.required=false;reviewPhotoConsent.checked=false;
+    }
+  });
+  function readReviewPhoto(file){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>{const s=String(r.result||'');resolve(s.split(',')[1]||s);};r.onerror=()=>reject(new Error('ફોટો વાંચી શકાયો નથી.'));r.readAsDataURL(file);});}
+  reviewForm?.addEventListener('submit',async event=>{
+    event.preventDefault();if(!reviewForm.reportValidity())return;const f=new FormData(reviewForm);
+    const payload={orderId:String(f.get('orderId')||'').trim(),mobile:String(f.get('mobile')||'').replace(/\D/g,''),productId:String(f.get('productId')||'').trim(),
+      rating:Number(f.get('rating')),reviewText:String(f.get('reviewText')||'').trim(),district:String(f.get('district')||'').trim(),photoConsent:Boolean(reviewPhotoConsent?.checked)};
+    if(!/^[6-9][0-9]{9}$/.test(payload.mobile)){reviewMobileInput.setCustomValidity('સાચો 10 અંકનો મોબાઇલ નંબર દાખલ કરો.');reviewMobileInput.reportValidity();reviewMobileInput.setCustomValidity('');return;}
+    const photo=reviewPhotoInput?.files?.[0];
+    if(photo){if(!payload.photoConsent){reviewPhotoConsent?.setCustomValidity('ફોટો અપલોડ કરવા માટે જાહેર દર્શાવવાની મંજૂરી જરૂરી છે.');reviewPhotoConsent?.reportValidity();reviewPhotoConsent?.setCustomValidity('');return;}
+      try{payload.photoBase64=await readReviewPhoto(photo);payload.photoMimeType=photo.type;}catch(err){if(reviewMessage)reviewMessage.textContent=err.message;return;}}
+    if(reviewMessage)reviewMessage.textContent='તમારો Review મોકલાઈ રહ્યો છે...';const btn=reviewForm.querySelector('.review-submit-btn');if(btn)btn.disabled=true;
+    try{await fetch(REVIEW_API_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)});
+      if(reviewMessage)reviewMessage.textContent='તમારી Review Request મોકલાઈ છે. Admin ચકાસણી અને Approval પછી જ Review વેબસાઇટ પર દેખાશે.';reviewForm.reset();
+      if(reviewPhotoConsent){reviewPhotoConsent.disabled=true;reviewPhotoConsent.required=false;}
+    }catch(_){if(reviewMessage)reviewMessage.textContent='Review મોકલવામાં સમસ્યા આવી. કૃપા કરીને ફરી પ્રયાસ કરો અથવા WhatsApp પર સંપર્ક કરો.';}
+    finally{if(btn)btn.disabled=false;}
+  });
+  populateReviewProducts();loadApprovedReviews();
 
   const closeMenu=()=>{if(!menuButton||!nav)return;nav.classList.remove('is-open');menuButton.setAttribute('aria-expanded','false');menuButton.setAttribute('aria-label','મેનૂ ખોલો');};
   if(menuButton&&nav){menuButton.addEventListener('click',()=>{const opening=!nav.classList.contains('is-open');nav.classList.toggle('is-open',opening);menuButton.setAttribute('aria-expanded',String(opening));menuButton.setAttribute('aria-label',opening?'મેનૂ બંધ કરો':'મેનૂ ખોલો');});nav.querySelectorAll('a').forEach(link=>link.addEventListener('click',closeMenu));document.addEventListener('click',event=>{if(!event.target.closest('.topbar'))closeMenu();});document.addEventListener('keydown',event=>{if(event.key==='Escape')closeMenu();});window.addEventListener('resize',()=>{if(window.innerWidth>820)closeMenu();});}

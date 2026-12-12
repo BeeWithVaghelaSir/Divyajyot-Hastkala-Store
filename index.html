@@ -10,7 +10,7 @@
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
 <link href="https://fonts.googleapis.com/css2?family=Hind+Vadodara:wght@400;500;600;700&amp;family=Playfair+Display:wght@600;700&amp;display=swap" rel="stylesheet"/>
-<link href="styles.css?v=8" rel="stylesheet"/>
+<link href="styles.css?v=10" rel="stylesheet"/>
 <style>
 /* Washable-care badge: brand-matched and responsive */
 .washable-care{margin:16px 0;padding:14px 16px;border:1px solid #d8c18a;border-left:4px solid #064A45;border-radius:14px;background:linear-gradient(135deg,#fffdf5 0%,#f5f0df 100%);color:#173f3b;font-family:'Hind Vadodara',sans-serif;font-size:14px;line-height:1.55}
@@ -245,6 +245,61 @@
 <div><span class="eyebrow">MADE JUST FOR YOU</span><h2>તમારી પસંદગી, અમારી કારીગરી</h2><p>તમારી જરૂરિયાત મુજબ સાઇઝ, કલર અને ડિઝાઇન માટે Custom Order આપો.</p></div>
 <a class="btn light" href="https://wa.me/919106465665?text=નમસ્તે%2C%20મારે%20કસ્ટમ%20ઓર્ડર%20વિશે%20માહિતી%20જોઈએ%20છે." rel="noopener noreferrer" target="_blank">Custom Order કરો ↗</a>
 </section>
+<section class="reviews-section section" id="reviews" aria-labelledby="reviews-title">
+  <div class="reviews-heading">
+    <span class="eyebrow">LOVE FROM OUR CUSTOMERS</span>
+    <h2 id="reviews-title">ગ્રાહકોના અનુભવો <em>અને વિશ્વાસ</em></h2>
+    <p>અમારી હસ્તકલા વિશે તમારો અનુભવ પણ જણાવો.</p>
+  </div>
+  <div class="reviews-summary" id="reviews-summary" aria-live="polite">
+    <strong class="reviews-average" id="reviews-average">—</strong>
+    <span class="reviews-stars" id="reviews-average-stars" aria-label="હજુ રેટિંગ ઉપલબ્ધ નથી">☆☆☆☆☆</span>
+    <span class="reviews-count" id="reviews-count">Approved Review લોડ થઈ રહ્યા છે...</span>
+  </div>
+  <div class="reviews-grid" id="reviews-list" aria-live="polite">
+    <p class="reviews-empty">ગ્રાહકોના Reviews લોડ થઈ રહ્યા છે...</p>
+  </div>
+  <div class="review-form-card">
+    <div class="review-form-heading">
+      <span class="eyebrow">SHARE YOUR EXPERIENCE</span>
+      <h3>તમારો Review આપો</h3>
+      <p>ફક્ત Delivered થયેલા ઓર્ડરની ખરીદેલી વસ્તુ માટે Review આપી શકાશે. Admin Approval પછી જ Review જાહેર થશે.</p>
+    </div>
+    <form id="customer-review-form" class="customer-review-form">
+      <label for="review-order-id">Order ID *</label>
+      <input id="review-order-id" name="orderId" type="text" required maxlength="50" placeholder="ઉદાહરણ: DJC-202612121526-134">
+      <label for="review-mobile">ઓર્ડર વખતે આપેલો મોબાઇલ નંબર *</label>
+      <input id="review-mobile" name="mobile" type="tel" inputmode="numeric" pattern="[6-9][0-9]{9}" maxlength="10" required placeholder="10 અંકનો મોબાઇલ નંબર">
+      <label for="review-product">ખરીદેલી પ્રોડક્ટ પસંદ કરો *</label>
+      <select id="review-product" name="productId" required>
+        <option value="">પહેલા Order ID અને Mobile દાખલ કરો</option>
+      </select>
+      <label for="review-district">તમારો જિલ્લો *</label>
+      <input id="review-district" name="district" type="text" required maxlength="80" placeholder="ઉદાહરણ: રાજકોટ">
+      <label for="review-photo">તમારો ફોટો (વૈકલ્પિક)</label>
+      <input id="review-photo" name="customerPhoto" type="file" accept="image/jpeg,image/png,image/webp">
+      <small class="review-privacy-note">JPG, PNG અથવા WEBP · મહત્તમ 1.5 MB. ફોટો નહીં આપો તો પણ Review આપી શકશો.</small>
+      <label class="review-photo-consent" for="review-photo-consent">
+        <input id="review-photo-consent" name="photoConsent" type="checkbox" disabled>
+        હું મારા ફોટાને આ Review સાથે વેબસાઇટ પર જાહેર દર્શાવવાની મંજૂરી આપું છું.
+      </label>
+      <label>તમારું રેટિંગ *</label>
+      <div class="review-rating" role="radiogroup" aria-label="1 થી 5 સ્ટાર રેટિંગ">
+        <label><input type="radio" name="rating" value="5" required><span aria-hidden="true">★</span><small>5</small></label>
+        <label><input type="radio" name="rating" value="4"><span aria-hidden="true">★</span><small>4</small></label>
+        <label><input type="radio" name="rating" value="3"><span aria-hidden="true">★</span><small>3</small></label>
+        <label><input type="radio" name="rating" value="2"><span aria-hidden="true">★</span><small>2</small></label>
+        <label><input type="radio" name="rating" value="1"><span aria-hidden="true">★</span><small>1</small></label>
+      </div>
+      <label for="review-text">તમારો અનુભવ લખો (ગુજરાતીમાં) *</label>
+      <textarea id="review-text" name="reviewText" rows="4" maxlength="1000" required placeholder="પ્રોડક્ટની ગુણવત્તા અને તમારા અનુભવ વિશે લખો..."></textarea>
+      <button class="btn primary review-submit-btn" type="submit">Review મોકલો ↗</button>
+      <p class="review-form-message" id="review-form-message" role="status" aria-live="polite"></p>
+      <small class="review-privacy-note">તમારો મોબાઇલ નંબર જાહેર કરવામાં આવશે નહીં. એક Order અને Product માટે એક જ Review માન્ય રહેશે.</small>
+    </form>
+  </div>
+</section>
+
 <section aria-labelledby="about-title" class="about section" id="about">
 <div class="about-visual">
 <div class="about-photo-frame">
@@ -401,7 +456,7 @@
 })();
 </script>
 
-<script defer="" src="app.js?v=8"></script>
+<script defer="" src="app.js?v=9"></script>
 
 <script>
 document.querySelectorAll('[data-quick-filter]').forEach(function(link){
