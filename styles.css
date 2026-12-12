@@ -931,3 +931,11 @@ footer > a { color: var(--teal); font-size: 13px; font-weight: 700; white-space:
 @media (prefers-reduced-motion:reduce) {
   .product-card,.product-image img { transition:none; }
 }
+
+
+/* Product Master live price — desktop and mobile */
+.product-price{display:flex;align-items:baseline;flex-wrap:wrap;gap:9px;margin:0 0 14px;color:var(--teal);font-family:'Hind Vadodara',sans-serif;}
+.product-price strong{font-size:20px;font-weight:700;line-height:1.2;}
+.product-price del{font-size:13px;color:#93877d;}
+.product-price.price-on-request{font-size:12px;font-weight:600;color:#9b7440;line-height:1.4;}
+@media(max-width:560px){.product-price{gap:6px;margin-bottom:10px}.product-price strong{font-size:16px}.product-price del{font-size:11px}.product-price.price-on-request{font-size:10px}}

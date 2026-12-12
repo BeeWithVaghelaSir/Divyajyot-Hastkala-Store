@@ -89,6 +89,26 @@
     heading.textContent = name;
     const summary = document.createElement('p');
     summary.textContent = description;
+
+    // Display the live selling price from Product Master on every product card.
+    const price = document.createElement('div');
+    price.className = 'product-price';
+    const priceData = pricingById.get(id);
+    if (activePrice(priceData)) {
+      const selling = document.createElement('strong');
+      selling.textContent = `₹${formatPrice(priceData.sellingPrice)}`;
+      price.appendChild(selling);
+      const original = Number(priceData.originalPrice);
+      if (original > Number(priceData.sellingPrice)) {
+        const oldPrice = document.createElement('del');
+        oldPrice.textContent = `₹${formatPrice(original)}`;
+        price.appendChild(oldPrice);
+      }
+    } else {
+      price.classList.add('price-on-request');
+      price.textContent = 'કિંમત WhatsApp પર કન્ફર્મ થશે';
+    }
+
     const details = document.createElement('button');
     details.type = 'button';
     details.className = 'details-btn';
@@ -96,7 +116,7 @@
     details.setAttribute('aria-label', `વિગતો જુઓ: ${name}`);
     details.textContent = 'વિગતો જુઓ ↗';
     details.addEventListener('click', () => openDetails(card));
-    info.append(categoryLabel, heading, summary, details);
+    info.append(categoryLabel, heading, summary, price, details);
     card.append(imageWrap, info);
     return card;
   };
