@@ -161,18 +161,17 @@
     const callbackName = 'divyajyotProductPricingCallback';
     const script = document.createElement('script');
     let finished = false;
-    const cleanup = () => {
-      script.remove();
+    const removeCallback = () => {
       try { delete window[callbackName]; } catch (_) { window[callbackName] = undefined; }
     };
-    const timeout = window.setTimeout(() => {
-      if (!finished) {
-        finished = true;
-        cleanup();
-        applyCachedFallback();
-      }
-    }, 12000);
-    const finish = () => { window.clearTimeout(timeout); cleanup(); };
+    const finish = () => {
+      window.clearTimeout(timeout);
+      script.remove();
+      removeCallback();
+    };
+
+    // Register the JSONP callback before adding the remote script.
+    // If the request times out, keep a harmless callback for any late response.
     window[callbackName] = data => {
       if (finished) return;
       finished = true;
@@ -186,10 +185,32 @@
       }
       finish();
     };
+
+    const timeout = window.setTimeout(() => {
+      if (!finished) {
+        finished = true;
+        // A late JSONP response now calls this no-op instead of throwing a ReferenceError.
+        window[callbackName] = () => {};
+        script.remove();
+        applyCachedFallback();
+      }
+    }, 20000);
+
     script.onerror = () => {
       if (!finished) {
         finished = true;
-        finish();
+        window.clearTimeout(timeout);
+        script.remove();
+        removeCallback();
+        applyCachedFallback();
+      }
+    };
+    script.onload = () => {
+      // Valid JSONP calls the callback before load fires.
+      if (!finished) {
+        finished = true;
+        window.clearTimeout(timeout);
+        removeCallback();
         applyCachedFallback();
       }
     };
