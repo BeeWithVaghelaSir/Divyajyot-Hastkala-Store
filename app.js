@@ -270,13 +270,49 @@ originalPrice: parsePrice(item.originalPrice),
   modal?.querySelector('.add-cart-btn')?.addEventListener('click', () => { if (!activeProduct) return; addToCart({...activeProduct,quantity:Math.max(1,Math.min(20,Number(quantityInput.value)||1))}); closeDetails(); openCart(); });
   modal?.querySelector('.detail-whatsapp')?.addEventListener('click', () => { if (activeProduct) whatsapp(`નમસ્તે Divyajyot Hastkala, મને ${activeProduct.name} વિશે કિંમત અને ઉપલબ્ધતાની માહિતી જોઈએ છે.`); });
 
-  function renderCart(){
-    const total = cart.reduce((sum,item)=>sum+item.quantity,0); if(cartCount) cartCount.textContent=String(total);
-    const checkout=document.querySelector('.checkout-btn'); if(checkout) checkout.disabled=cart.length===0;
-    if(!cartItems) return;
-    if(!cart.length){cartItems.innerHTML='<p class="cart-empty">હજુ સુધી કાર્ટમાં કોઈ પ્રોડક્ટ ઉમેરાઈ નથી.</p>';return;}
-    cartItems.innerHTML=cart.map((item,index)=>`<article class="cart-row"><img src="${escapeAttr(item.image)}" alt="${escapeAttr(item.name)}"><div><h3>${escapeHtml(item.name)}</h3><small>${escapeHtml(priceLabel(item))}</small><div class="cart-row-actions"><button type="button" data-cart-action="minus" data-index="${index}" aria-label="એક ઓછું">−</button><b>${item.quantity}</b><button type="button" data-cart-action="plus" data-index="${index}" aria-label="એક વધારે">+</button><button class="cart-remove" type="button" data-cart-action="remove" data-index="${index}">દૂર કરો</button></div></div></article>`).join('');
+  
+function renderCart() {
+  const total = cart.reduce((sum, item) => sum + item.quantity, 0);
+  if (cartCount) cartCount.textContent = String(total);
+
+  const checkout = document.querySelector('.checkout-btn');
+  if (checkout) checkout.disabled = cart.length === 0;
+
+  if (!cartItems) return;
+
+  if (!cart.length) {
+    cartItems.innerHTML = '<p class="cart-empty">હજુ સુધી કાર્ટમાં કોઈ પ્રોડક્ટ ઉમેરાઈ નથી.</p>';
+    return;
   }
+
+  const grandTotal = cart.reduce((sum, item) => {
+    return sum + (activePrice(item) ? parsePrice(item.sellingPrice) * item.quantity : 0);
+  }, 0);
+
+  const allPricesAvailable = cart.every(item => activePrice(item));
+
+  cartItems.innerHTML = cart.map((item, index) => `
+    <article class="cart-row">
+      <img src="${escapeAttr(item.image)}" alt="${escapeAttr(item.name)}">
+      <div>
+        <h3>${escapeHtml(item.name)}</h3>
+        <small>${escapeHtml(priceLabel(item))}</small>
+        <div class="cart-row-actions">
+          <button type="button" data-cart-action="minus" data-index="${index}">−</button>
+          <b>${item.quantity}</b>
+          <button type="button" data-cart-action="plus" data-index="${index}">+</button>
+          <button class="cart-remove" type="button" data-cart-action="remove" data-index="${index}">દૂર કરો</button>
+        </div>
+      </div>
+    </article>
+  `).join('') + `
+    <div class="cart-total">
+      <strong>કુલ રકમ</strong>
+      <strong>${allPricesAvailable ? `₹${formatPrice(grandTotal)}` : 'કિંમત WhatsApp પર કન્ફર્મ થશે'}</strong>
+    </div>
+  `;
+}
+
   function escapeHtml(value){return String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
   function escapeAttr(value){return escapeHtml(value);}
   cartItems?.addEventListener('click',event=>{const button=event.target.closest('[data-cart-action]');if(!button)return;const i=Number(button.dataset.index);if(!cart[i])return;const action=button.dataset.cartAction;if(action==='remove')cart.splice(i,1);else if(action==='plus')cart[i].quantity=Math.min(20,cart[i].quantity+1);else cart[i].quantity=Math.max(1,cart[i].quantity-1);saveCart();});
