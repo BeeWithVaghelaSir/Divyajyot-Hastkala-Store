@@ -23,6 +23,7 @@
   const updateCount = (count) => { if (collectionCount) collectionCount.textContent = `${count} હસ્તકલા ડિઝાઇન`; if (noResults) noResults.hidden = count !== 0; };
   const whatsapp = (message) => window.open(`https://wa.me/${phone}?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer');
   const formatPrice = value => new Intl.NumberFormat('en-IN', {maximumFractionDigits: 0}).format(Number(value));
+const parsePrice = value => Number(String(value ?? '').replace(/[₹,\s]/g, '')) || 0;
   const activePrice = product => product && product.priceStatus === 'Active' && Number(product.sellingPrice) > 0;
   const priceLabel = product => activePrice(product) ? `₹${formatPrice(product.sellingPrice)}` : 'કિંમત WhatsApp પર કન્ફર્મ થશે';
   const updateDetailPrice = () => {
@@ -145,8 +146,8 @@
     data.products.forEach(item => {
       if (!item.productId) return;
       pricingById.set(item.productId, {
-        sellingPrice: Number(item.sellingPrice) || 0,
-        originalPrice: Number(item.originalPrice) || 0,
+        sellingPrice: parsePrice(item.sellingPrice),
+originalPrice: parsePrice(item.originalPrice),
         customisation: String(item.customisation || ''),
         pricingType: String(item.pricingType || ''),
         priceStatus: String(item.priceStatus || 'Pending')
@@ -191,7 +192,7 @@
         cleanup();
         applyCachedFallback();
       }
-    }, 12000);
+    }, 30000);
     const finish = () => { window.clearTimeout(timeout); cleanup(); };
     window[callbackName] = data => {
       if (finished) return;
