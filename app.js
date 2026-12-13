@@ -121,6 +121,75 @@ const parsePrice = value => Number(String(value ?? '').replace(/[₹,\s]/g, ''))
     card.append(imageWrap, info);
     return card;
   };
+  // Home page: a compact featured Jhula Collection, powered by the same live Product Master data.
+  function ensureFeaturedJhulaSection() {
+    let section = document.getElementById('featured-jhula-collection');
+    if (section) return section;
+    const productsSection = document.getElementById('products');
+    if (!productsSection) return null;
+
+    section = document.createElement('section');
+    section.id = 'featured-jhula-collection';
+    section.className = 'featured-jhula-section';
+    section.setAttribute('aria-labelledby', 'featured-jhula-title');
+    section.innerHTML = `
+      <div class="featured-jhula-heading">
+        <span class="eyebrow">HANDMADE COMFORT · JHULA COLLECTION</span>
+        <h2 id="featured-jhula-title">અમારું ખાસ <em>ઝૂલા કલેક્શન</em></h2>
+        <p>હાથથી ગૂંથેલી સુંદરતા અને આરામ — તમારી પસંદગી માટે ખાસ ડિઝાઇન્સ.</p>
+      </div>
+      <div class="featured-jhula-grid" id="featured-jhula-grid"></div>
+      <div class="featured-jhula-actions">
+        <button class="featured-jhula-view-all" id="featured-jhula-view-all" type="button">View All Jhula &amp; Swing <span aria-hidden="true">→</span></button>
+      </div>`;
+    productsSection.parentNode.insertBefore(section, productsSection);
+
+    const style = document.createElement('style');
+    style.id = 'featured-jhula-styles';
+    style.textContent = `
+      .featured-jhula-section{padding:clamp(54px,6vw,82px) clamp(18px,5vw,6%);background:linear-gradient(180deg,#fffdf5 0%,#f3f6ef 100%)}
+      .featured-jhula-heading{max-width:760px;margin:0 auto 28px;text-align:center}
+      .featured-jhula-heading h2{margin:10px 0;color:var(--dh-teal,var(--teal,#064A45));font-size:clamp(28px,3.2vw,42px);line-height:1.25}
+      .featured-jhula-heading h2 em{color:#a77e39;font-style:normal}
+      .featured-jhula-heading p{margin:0;color:#75817b;font-size:15px;line-height:1.75}
+      .featured-jhula-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(12px,2vw,24px);max-width:1240px;margin:0 auto}
+      .featured-jhula-grid .product-card{min-width:0}
+      .featured-jhula-actions{display:flex;justify-content:center;margin-top:28px}
+      .featured-jhula-view-all{display:inline-flex;align-items:center;gap:12px;min-height:46px;padding:11px 22px;border:1px solid #064A45;border-radius:999px;background:#064A45;color:#fff;font:600 14px 'Hind Vadodara',sans-serif;cursor:pointer;transition:background .2s ease,transform .2s ease}
+      .featured-jhula-view-all:hover{background:#043B37;transform:translateY(-2px)}
+      @media(max-width:760px){.featured-jhula-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.featured-jhula-heading p{font-size:13px}.featured-jhula-section{padding:48px 16px}}
+      @media(max-width:360px){.featured-jhula-grid{gap:9px}}
+    `;
+    document.head.appendChild(style);
+    document.getElementById('featured-jhula-view-all')?.addEventListener('click', () => {
+      const swingFilter = document.querySelector('.filter[data-filter="swing"]');
+      if (swingFilter) swingFilter.click();
+      productsSection.scrollIntoView({behavior:'smooth', block:'start'});
+    });
+    return section;
+  }
+
+  function renderFeaturedJhulas(items) {
+    const section = ensureFeaturedJhulaSection();
+    const grid = document.getElementById('featured-jhula-grid');
+    if (!section || !grid || !Array.isArray(items)) return;
+    const swings = items.filter(item => String(item.category || '').trim() === 'Jhula Collection');
+    if (!swings.length) {
+      section.hidden = true;
+      return;
+    }
+    section.hidden = false;
+    const ordered = [...swings].sort((a,b) => {
+      const af = String(a.featuredProduct || '').toLowerCase() === 'yes' ? 1 : 0;
+      const bf = String(b.featuredProduct || '').toLowerCase() === 'yes' ? 1 : 0;
+      if (af !== bf) return bf - af;
+      const ao = Number(a.displayOrder), bo = Number(b.displayOrder);
+      if (Number.isFinite(ao) && Number.isFinite(bo) && ao !== bo) return ao - bo;
+      return 0;
+    });
+    grid.replaceChildren(...ordered.slice(0,4).map(makeProductCard));
+  }
+
   function renderWebsiteProducts(items) {
     if (!productGrid || !Array.isArray(items) || !items.length) return false;
     // Apps Script already filters websiteProducts to rows with Website Status = Published.
@@ -128,6 +197,7 @@ const parsePrice = value => Number(String(value ?? '').replace(/[₹,\s]/g, ''))
     const published = items;
     published.forEach(item => websiteProductsById.set(String(item.productId), item));
     productGrid.replaceChildren(...published.map(makeProductCard));
+    renderFeaturedJhulas(published);
     productCards = [...productGrid.querySelectorAll('.product-card')];
     const activeFilter = document.querySelector('.filter.active')?.dataset.filter || 'all';
     let visible = 0;
