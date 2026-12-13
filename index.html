@@ -11,6 +11,7 @@
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
 <link href="https://fonts.googleapis.com/css2?family=Hind+Vadodara:wght@400;500;600;700&amp;family=Playfair+Display:wght@600;700&amp;display=swap" rel="stylesheet"/>
 <link href="styles.css?v=10" rel="stylesheet"/>
+<link href="gallery.css?v=1" rel="stylesheet"/>
 <style>
 /* Washable-care badge: brand-matched and responsive */
 .washable-care{margin:16px 0;padding:14px 16px;border:1px solid #d8c18a;border-left:4px solid #064A45;border-radius:14px;background:linear-gradient(135deg,#fffdf5 0%,#f5f0df 100%);color:#173f3b;font-family:'Hind Vadodara',sans-serif;font-size:14px;line-height:1.55}
@@ -375,7 +376,7 @@
 <section aria-labelledby="detail-title" aria-modal="true" class="product-modal-panel" role="dialog">
 <button aria-label="બંધ કરો" class="modal-close" type="button">×</button>
 <div class="detail-layout">
-<div class="detail-photo"><img alt="" id="detail-image" src=""/></div>
+<div class="detail-media"><div class="detail-photo"><img alt="" id="detail-image" src=""/></div><div aria-label="વધારાના પ્રોડક્ટ ફોટા" class="detail-gallery" id="detail-gallery" hidden></div></div>
 <div class="detail-copy">
 <span class="eyebrow">DIVYAJYOT HASTKALA · HANDMADE</span>
 <h2 id="detail-title"></h2>
@@ -456,7 +457,7 @@
 })();
 </script>
 
-<script defer="" src="app.js?v=9"></script>
+<script defer="" src="app.js?v=10"></script>
 
 <script>
 document.querySelectorAll('[data-quick-filter]').forEach(function(link){

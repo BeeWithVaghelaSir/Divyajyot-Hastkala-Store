@@ -228,6 +228,14 @@ originalPrice: parsePrice(item.originalPrice),
     updateCount(visible);
   }));
 
+  // Column M: pipe-separated additional image URLs (e.g. url1|url2|url3).
+  const parseAdditionalImageUrls = value => {
+    if (Array.isArray(value)) return value.map(url => String(url || '').trim()).filter(Boolean);
+    const raw = String(value || '').trim();
+    if (!raw) return [];
+    return raw.split('|').map(url => url.trim()).filter(Boolean);
+  };
+
   const productFromCard = card => {
     const sheetProduct = card._websiteProduct || websiteProductsById.get(card.dataset.productId) || {};
     return {
@@ -235,7 +243,8 @@ originalPrice: parsePrice(item.originalPrice),
       productId: card.dataset.productId || '',
       name: card.querySelector('h3')?.textContent.trim() || 'હસ્તકલા પ્રોડક્ટ',
       description: String(sheetProduct.fullDescription || sheetProduct.shortDescription || card.querySelector('.product-info p')?.textContent.trim() || 'હાથથી બનાવેલી Divyajyot Hastkala ડિઝાઇન.'),
-      image: card.querySelector('img')?.getAttribute('src') || '',
+      image: String(sheetProduct.mainImageUrl || card.querySelector('img')?.getAttribute('src') || ''),
+      additionalImages: parseAdditionalImageUrls(sheetProduct.additionalImageUrls),
       category: card.dataset.category || 'handmade',
       ...(pricingById.get(card.dataset.productId || '') || {})
     };
@@ -250,11 +259,58 @@ originalPrice: parsePrice(item.originalPrice),
     const match = productByName.get(item.name);
     return match ? {...item, id: match.id, productId: match.productId, category: match.category} : item;
   });
+  const renderDetailGallery = product => {
+    const gallery = document.getElementById('detail-gallery');
+    const mainImage = document.getElementById('detail-image');
+    if (!gallery || !mainImage) return;
+    gallery.replaceChildren();
+
+    const urls = [...new Set((product.additionalImages || []).filter(url => url && url !== product.image))];
+    if (!urls.length) {
+      gallery.hidden = true;
+      return;
+    }
+
+    const allImages = [product.image, ...urls].filter(Boolean);
+    allImages.slice(1).forEach((url, index) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'detail-gallery-thumb';
+      button.setAttribute('aria-label', `વધારાનો ફોટો ${index + 1} જુઓ`);
+      button.setAttribute('aria-pressed', 'false');
+
+      const thumb = document.createElement('img');
+      thumb.src = url;
+      thumb.alt = `${product.name} – ફોટો ${index + 2}`;
+      thumb.loading = 'lazy';
+      thumb.decoding = 'async';
+      thumb.addEventListener('error', () => button.remove(), {once:true});
+
+      button.appendChild(thumb);
+      button.addEventListener('click', () => {
+        mainImage.src = url;
+        mainImage.alt = thumb.alt;
+        gallery.querySelectorAll('.detail-gallery-thumb').forEach(item => {
+          item.classList.remove('is-active');
+          item.setAttribute('aria-pressed', 'false');
+        });
+        button.classList.add('is-active');
+        button.setAttribute('aria-pressed', 'true');
+      });
+      gallery.appendChild(button);
+    });
+
+    gallery.hidden = gallery.children.length === 0;
+  };
+
   const openDetails = card => {
     activeProduct = productFromCard(card);
     document.getElementById('detail-title').textContent = activeProduct.name;
     document.getElementById('detail-description').textContent = activeProduct.description;
-    const image = document.getElementById('detail-image'); image.src = activeProduct.image; image.alt = activeProduct.name;
+    const image = document.getElementById('detail-image');
+    image.src = activeProduct.image;
+    image.alt = activeProduct.name;
+    renderDetailGallery(activeProduct);
     updateDetailPrice();
     quantityInput.value = '1'; modal.hidden = false; document.body.classList.add('store-modal-open');
   };
