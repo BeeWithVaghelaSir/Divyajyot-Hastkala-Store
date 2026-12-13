@@ -1013,3 +1013,44 @@ footer > a { color: var(--teal); font-size: 13px; font-weight: 700; white-space:
   .customer-review-popup{max-height:42vh;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;}
   .customer-review-popup .review-popup-text{font-size:12px;line-height:1.5;display:block;overflow:visible;-webkit-line-clamp:unset;margin-top:7px;white-space:normal;}
 }
+
+
+/* Royal Wedding Kariyavar Collection — responsive brand banner */
+.kariyavar-banner-section {
+  width: min(1480px, 92%);
+  margin: 34px auto 24px;
+  padding: 8px;
+  overflow: hidden;
+  border: 1px solid rgba(214, 166, 46, .55);
+  border-radius: 22px;
+  background: linear-gradient(135deg, #FFFDF5 0%, #EAF3EE 100%);
+  box-shadow: 0 14px 38px rgba(6, 74, 69, .10);
+}
+.kariyavar-banner-link {
+  display: block;
+  overflow: hidden;
+  border-radius: 15px;
+  line-height: 0;
+}
+.kariyavar-banner-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  transition: transform .35s ease;
+}
+.kariyavar-banner-link:hover .kariyavar-banner-image {
+  transform: scale(1.008);
+}
+@media (max-width: 560px) {
+  .kariyavar-banner-section {
+    width: calc(100% - 24px);
+    margin: 20px auto 12px;
+    padding: 4px;
+    border-radius: 14px;
+  }
+  .kariyavar-banner-link { border-radius: 9px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kariyavar-banner-image { transition: none; }
+}
