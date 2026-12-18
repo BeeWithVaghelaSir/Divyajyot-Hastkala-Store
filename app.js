@@ -747,5 +747,70 @@ if(status.paymentStatus==='Rejected'){
 
   const closeMenu=()=>{if(!menuButton||!nav)return;nav.classList.remove('is-open');menuButton.setAttribute('aria-expanded','false');menuButton.setAttribute('aria-label','મેનૂ ખોલો');};
   if(menuButton&&nav){menuButton.addEventListener('click',()=>{const opening=!nav.classList.contains('is-open');nav.classList.toggle('is-open',opening);menuButton.setAttribute('aria-expanded',String(opening));menuButton.setAttribute('aria-label',opening?'મેનૂ બંધ કરો':'મેનૂ ખોલો');});nav.querySelectorAll('a').forEach(link=>link.addEventListener('click',closeMenu));document.addEventListener('click',event=>{if(!event.target.closest('.topbar'))closeMenu();});document.addEventListener('keydown',event=>{if(event.key==='Escape')closeMenu();});window.addEventListener('resize',()=>{if(window.innerWidth>820)closeMenu();});}
-  renderCart(); updateCount(productCards.length); loadProductPricing();
+  renderCart();
+
+const myOrdersForm = document.getElementById('my-orders-form');
+const myOrdersResult = document.getElementById('my-orders-result');
+
+myOrdersForm?.addEventListener('submit', async (event) => {
+  event.preventDefault();
+
+  const orderId = document.getElementById('lookup-order-id').value.trim();
+  const mobile = document.getElementById('lookup-mobile').value.replace(/\D/g, '');
+
+  myOrdersResult.textContent = 'તમારો Order શોધી રહ્યા છીએ...';
+
+  try {
+    if (!/^[6-9][0-9]{9}$/.test(mobile)) {
+      throw new Error('યોગ્ય 10 અંકનો Mobile Number દાખલ કરો.');
+    }
+
+    const result = await jsonpRequest({
+      action: 'customerOrders',
+      orderId,
+      mobile
+    });
+
+    if (!result || !result.success || !result.found) {
+      throw new Error('Order મળ્યો નથી. Order ID અને Mobile Number તપાસો.');
+    }
+
+    const order = result.order;
+    myOrdersResult.replaceChildren();
+
+    const details = document.createElement('div');
+    details.className = 'my-order-card';
+
+    const heading = document.createElement('h3');
+    heading.textContent = 'તમારા Order ની વિગતો';
+
+    const info = document.createElement('p');
+    info.textContent =
+      `Order ID: ${order.orderId} | Order Status: ${order.orderStatus} | Payment: ${order.paymentStatus} | કુલ રકમ: ₹${order.finalAmount + order.deliveryCharge}`;
+
+    details.append(heading, info);
+
+    if (order.paymentStatus === 'Rejected') {
+      const payAgain = document.createElement('button');
+      payAgain.type = 'button';
+      payAgain.className = 'btn primary';
+      payAgain.textContent = 'Pay Again';
+
+      payAgain.addEventListener('click', async () => {
+        const customer = { name: order.customerName, phone: mobile };
+        showPaymentInstructions(order.orderId, customer);
+        await refreshPaymentStatus();
+      });
+
+      details.append(payAgain);
+    }
+
+    myOrdersResult.append(details);
+
+  } catch (error) {
+    myOrdersResult.textContent = error.message || 'Order શોધવામાં સમસ્યા આવી.';
+  }
+});
+ renderCart();
+updateCount(productCards.length); loadProductPricing();
 })();

@@ -42,12 +42,48 @@ gtag('config', 'G-9WQYBEN4MP');
 <nav aria-label="મુખ્ય મેનૂ" id="site-nav">
 <a href="#home">હોમ</a>
 <a href="#products">પ્રોડક્ટ્સ</a>
+<a href="#my-orders">મારો ઓર્ડર</a>
 <a href="#about">અમારા વિશે</a>
 <a href="#contact">સંપર્ક</a>
 </nav>
 <a class="nav-cta" href="#products">Shop Now <span>↗</span></a>
 <button aria-controls="cart-panel" aria-label="કાર્ટ ખોલો" class="cart-trigger" type="button">🛍 <span aria-live="polite" class="cart-count">0</span></button></header>
 <main id="home">
+
+<section id="my-orders" class="my-orders-section">
+  <div class="section-heading">
+    <span class="eyebrow">DIVYAJYOT HASTKALA</span>
+    <h2>મારો ઓર્ડર</h2>
+    <p>તમારા Order ની સ્થિતિ અને Payment વિગતો તપાસો.</p>
+  </div>
+
+  <form id="my-orders-form" class="my-orders-form">
+    <label for="lookup-order-id">Order ID</label>
+    <input
+      id="lookup-order-id"
+      type="text"
+      placeholder="DJC-XXXXXXXXXXXX-XXX"
+      required
+    >
+
+    <label for="lookup-mobile">મોબાઇલ નંબર</label>
+    <input
+      id="lookup-mobile"
+      type="tel"
+      inputmode="numeric"
+      maxlength="10"
+      placeholder="10 અંકનો મોબાઇલ નંબર"
+      required
+    >
+
+    <button type="submit" class="btn primary">
+      મારો Order શોધો
+    </button>
+  </form>
+
+  <div id="my-orders-result" role="status" aria-live="polite"></div>
+</section>
+
 <section class="hero hero-slider" aria-label="Divyajyot Hastkala featured collections">
   <div class="hero-slides">
     <article class="hero-slide is-active" aria-hidden="false">
@@ -522,6 +558,101 @@ document.querySelectorAll('[data-quick-filter]').forEach(function(link){
 <style>
 .payment-overlay{position:fixed;inset:0;z-index:1200;background:rgba(10,30,28,.72);display:grid;place-items:center;padding:18px;overflow:auto}.payment-overlay[hidden]{display:none}.payment-panel{position:relative;width:min(100%,480px);max-height:min(92vh,900px);overflow:auto;background:#fffdf5;border:1px solid #d8c18a;border-radius:20px;padding:26px 22px 22px;text-align:center;color:#173f3b;box-shadow:0 22px 70px rgba(0,0,0,.28)}.payment-panel h2{font-family:'Hind Vadodara',sans-serif;font-size:23px;line-height:1.3;margin:8px 24px 8px}.payment-close{position:absolute;right:12px;top:10px;border:0;background:transparent;color:#064A45;font-size:30px;cursor:pointer}.payment-order-line{font-size:13px;margin:8px 0 14px}.payment-order-line strong{overflow-wrap:anywhere}.payment-qr-wrap{display:flex;justify-content:center;margin:8px auto;max-width:250px;padding:8px;background:#fff;border:1px solid #eee;border-radius:14px}.payment-qr-wrap img{display:block;width:100%;height:auto;max-height:300px;object-fit:contain}.payment-upi-id{font-size:14px;overflow-wrap:anywhere;margin:10px 0}.payment-warning{margin:14px 0;padding:12px;border-left:4px solid #b58a36;border-radius:10px;background:#fff2d8;text-align:left;font-size:13px;line-height:1.55}.payment-proof-note{font-size:13px;line-height:1.55;margin:12px 0}.payment-panel .btn{width:100%;justify-content:center}.payment-done{margin-top:12px;border:0;background:transparent;color:#064A45;text-decoration:underline;cursor:pointer;font:600 13px 'Hind Vadodara',sans-serif}.payment-open{overflow:hidden}@media(max-width:480px){.payment-panel{padding:24px 16px 18px}.payment-panel h2{font-size:20px}.payment-qr-wrap{max-width:220px}}
 .payment-status-text{padding:12px;border-radius:10px;background:#eef4ef;line-height:1.6;font-size:14px}.payment-confirmed-amount{font-size:17px;padding:12px;background:#eaf3ed;border-radius:10px}.payment-proof-form{text-align:left;display:grid;gap:8px;margin-top:14px}.payment-proof-form label{font-weight:700;font-size:14px}.payment-proof-form input{width:100%;padding:11px;border:1px solid #c9d5cf;border-radius:9px;background:#fff;font:inherit}.payment-proof-form small{font-size:12px;color:#61716b}.payment-proof-form .btn{margin-top:8px}.payment-refresh{display:block;width:100%;margin-top:14px;padding:11px;border:1px solid #064A45;border-radius:999px;background:#fff;color:#064A45;font:600 14px 'Hind Vadodara',sans-serif;cursor:pointer}.payment-proof-form[hidden],#payment-amount-box[hidden]{display:none!important}
+
+/* My Orders - Divyajyot Premium Design */
+.my-orders-section {
+  max-width: 760px;
+  margin: 55px auto;
+  padding: 36px 24px;
+  background: linear-gradient(135deg, #fffdf5, #f5f8f4);
+  border: 1px solid #d8c18a;
+  border-radius: 20px;
+  box-shadow: 0 12px 35px rgba(0, 40, 35, 0.09);
+}
+
+.my-orders-section .section-heading {
+  text-align: center;
+  margin-bottom: 26px;
+}
+
+.my-orders-section .eyebrow {
+  color: #b58a36;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 2px;
+}
+
+.my-orders-section h2 {
+  color: #064a45;
+  font-size: 30px;
+  margin: 10px 0;
+}
+
+.my-orders-section p {
+  color: #53645f;
+  font-size: 15px;
+}
+
+.my-orders-form {
+  display: grid;
+  gap: 12px;
+  max-width: 480px;
+  margin: auto;
+}
+
+.my-orders-form label {
+  color: #173f3b;
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.my-orders-form input {
+  width: 100%;
+  padding: 14px;
+  border: 1px solid #c9d5cf;
+  border-radius: 10px;
+  background: #fff;
+  color: #173f3b;
+  font: inherit;
+  box-sizing: border-box;
+}
+
+.my-orders-form input:focus {
+  outline: 2px solid #b58a36;
+  border-color: #064a45;
+}
+
+.my-orders-form button {
+  margin-top: 10px;
+  width: 100%;
+  min-height: 50px;
+  border: 0;
+  border-radius: 999px;
+  background: #064a45;
+  color: #fff;
+  font-weight: 700;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+#my-orders-result {
+  max-width: 480px;
+  margin: 18px auto 0;
+  color: #173f3b;
+  line-height: 1.6;
+}
+
+@media (max-width: 600px) {
+  .my-orders-section {
+    margin: 30px 14px;
+    padding: 26px 18px;
+  }
+
+  .my-orders-section h2 {
+    font-size: 25px;
+  }
+}
+
 </style>
 
 </body>
