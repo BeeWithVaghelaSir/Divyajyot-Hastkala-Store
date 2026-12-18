@@ -556,10 +556,12 @@ function renderCart() {
       if(!status||!status.success||!status.found)throw new Error('ઓર્ડરની માહિતી મળી નથી.');
       currentPaymentData=status;
 if(status.paymentStatus==='Rejected'){
-  if(paymentStatusText) paymentStatusText.textContent='તમારું Payment Admin દ્વારા Rejected કરવામાં આવ્યું છે. કૃપા કરીને Admin નો WhatsApp પર સંપર્ક કરો.';
-  if(paymentAmountBox) paymentAmountBox.hidden=true;
-  if(paymentProofForm) paymentProofForm.hidden=true;
-}else if(status.paymentStatus==='Verified'){
+    if(paymentStatusText) paymentStatusText.textContent='તમારું અગાઉનું Payment Rejected થયું છે. કૃપા કરીને ફરીથી યોગ્ય UTR અને Screenshot Submit કરો.';
+    const amountNode=document.getElementById('payment-final-amount');
+    if(amountNode) amountNode.textContent=`₹${formatPrice(status.totalAmount)}`;
+    if(paymentAmountBox) paymentAmountBox.hidden=false;
+    if(paymentProofForm) paymentProofForm.hidden=false;
+      }else if(status.paymentStatus==='Verified'){
         if(paymentStatusText)paymentStatusText.textContent='તમારું Payment Admin દ્વારા Verified થયું છે. આભાર!';
         if(paymentAmountBox)paymentAmountBox.hidden=true;
         if(paymentProofForm)paymentProofForm.hidden=true;
