@@ -22,15 +22,14 @@
 .washable-care li{margin:3px 0}
 @media(max-width:600px){.washable-care{padding:12px;font-size:13px}.washable-care-title{font-size:15px}}
 </style>
-<!-- Google Analytics 4: Divyajyot Hastkala -->
+<!-- Google Analytics 4 -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-9WQYBEN4MP"></script>
 <script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-  gtag('config', 'G-9WQYBEN4MP');
-</script>
-</head>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-9WQYBEN4MP');
+</script></head>
 <body>
 <header class="topbar">
 <a aria-label="Divyajyot Hastkala home" class="brand" href="#home">
@@ -438,7 +437,34 @@
 <button class="btn primary checkout-btn" disabled="" type="submit">WhatsApp પર ઓર્ડર મોકલો ↗</button>
 </form>
 </div>
-</aside><div class="cart-backdrop" hidden=""></div><a aria-label="WhatsApp પર સંપર્ક કરો" class="whatsapp-float" href="https://wa.me/919106465665" rel="noopener noreferrer" target="_blank">☏</a>
+</aside><div class="cart-backdrop" hidden=""></div>
+<section class="payment-overlay" id="payment-overlay" hidden aria-modal="true" role="dialog" aria-labelledby="payment-title">
+  <div class="payment-panel">
+    <button class="payment-close" id="payment-close" type="button" aria-label="બંધ કરો">×</button>
+    <span class="eyebrow">DIVYAJYOT HASTKALA · UPI PAYMENT</span>
+    <h2 id="payment-title">તમારા Order માટે Payment</h2>
+    <p class="payment-order-line">Order ID: <strong id="payment-order-ref"></strong></p>
+    <p id="payment-status-text" class="payment-status-text" role="status" aria-live="polite">ઓર્ડર નોંધાયો છે. Admin અંતિમ રકમ કન્ફર્મ કરશે.</p>
+    <div id="payment-amount-box" hidden>
+      <div class="payment-qr-wrap"><img src="upi-qr.webp" alt="Divyajyot Hastkala UPI QR Code" width="240" height="280" loading="lazy"></div>
+      <p class="payment-upi-id"><strong>UPI ID: laxmivaghela081@oksbi</strong></p>
+      <p class="payment-confirmed-amount">કન્ફર્મ થયેલી કુલ રકમ: <strong id="payment-final-amount"></strong></p>
+      <div class="payment-warning">ફક્ત ઉપર દર્શાવેલી અંતિમ રકમ જ ચૂકવો. Payment થયા પછી UTR અને Screenshot અહીં સબમિટ કરો. બેંકમાં ચકાસણી થયા પછી જ ઓર્ડર Confirm થશે.</div>
+      <form id="payment-proof-form" class="payment-proof-form" hidden>
+        <label for="payment-utr">UTR / Transaction ID *</label>
+        <input id="payment-utr" name="utr" type="text" minlength="6" maxlength="40" pattern="[A-Za-z0-9-]{6,40}" required placeholder="UPI Transaction ID દાખલ કરો">
+        <label for="payment-screenshot">Payment Screenshot *</label>
+        <input id="payment-screenshot" name="screenshot" type="file" accept="image/jpeg,image/png,image/webp" required>
+        <small>JPG, PNG અથવા WEBP · મહત્તમ 1.3 MB</small>
+        <button class="btn primary" type="submit">UTR અને Screenshot સબમિટ કરો</button>
+        <p id="payment-proof-message" role="status" aria-live="polite"></p>
+      </form>
+    </div>
+    <button class="payment-refresh" id="payment-refresh-button" type="button">Payment સ્થિતિ Refresh કરો</button>
+    <button class="payment-done" id="payment-close-secondary" type="button">હાલ માટે બંધ કરો</button>
+  </div>
+</section>
+<a aria-label="WhatsApp પર સંપર્ક કરો" class="whatsapp-float" href="https://wa.me/919106465665" rel="noopener noreferrer" target="_blank">☏</a>
 
 <script>
 (() => {
@@ -478,7 +504,7 @@
 })();
 </script>
 
-<script defer="" src="app.js?v=10"></script>
+<script defer="" src="app.js?v=12"></script>
 
 <script>
 document.querySelectorAll('[data-quick-filter]').forEach(function(link){
@@ -491,6 +517,12 @@ document.querySelectorAll('[data-quick-filter]').forEach(function(link){
   });
 });
 </script>
+
+
+<style>
+.payment-overlay{position:fixed;inset:0;z-index:1200;background:rgba(10,30,28,.72);display:grid;place-items:center;padding:18px;overflow:auto}.payment-overlay[hidden]{display:none}.payment-panel{position:relative;width:min(100%,480px);max-height:min(92vh,900px);overflow:auto;background:#fffdf5;border:1px solid #d8c18a;border-radius:20px;padding:26px 22px 22px;text-align:center;color:#173f3b;box-shadow:0 22px 70px rgba(0,0,0,.28)}.payment-panel h2{font-family:'Hind Vadodara',sans-serif;font-size:23px;line-height:1.3;margin:8px 24px 8px}.payment-close{position:absolute;right:12px;top:10px;border:0;background:transparent;color:#064A45;font-size:30px;cursor:pointer}.payment-order-line{font-size:13px;margin:8px 0 14px}.payment-order-line strong{overflow-wrap:anywhere}.payment-qr-wrap{display:flex;justify-content:center;margin:8px auto;max-width:250px;padding:8px;background:#fff;border:1px solid #eee;border-radius:14px}.payment-qr-wrap img{display:block;width:100%;height:auto;max-height:300px;object-fit:contain}.payment-upi-id{font-size:14px;overflow-wrap:anywhere;margin:10px 0}.payment-warning{margin:14px 0;padding:12px;border-left:4px solid #b58a36;border-radius:10px;background:#fff2d8;text-align:left;font-size:13px;line-height:1.55}.payment-proof-note{font-size:13px;line-height:1.55;margin:12px 0}.payment-panel .btn{width:100%;justify-content:center}.payment-done{margin-top:12px;border:0;background:transparent;color:#064A45;text-decoration:underline;cursor:pointer;font:600 13px 'Hind Vadodara',sans-serif}.payment-open{overflow:hidden}@media(max-width:480px){.payment-panel{padding:24px 16px 18px}.payment-panel h2{font-size:20px}.payment-qr-wrap{max-width:220px}}
+.payment-status-text{padding:12px;border-radius:10px;background:#eef4ef;line-height:1.6;font-size:14px}.payment-confirmed-amount{font-size:17px;padding:12px;background:#eaf3ed;border-radius:10px}.payment-proof-form{text-align:left;display:grid;gap:8px;margin-top:14px}.payment-proof-form label{font-weight:700;font-size:14px}.payment-proof-form input{width:100%;padding:11px;border:1px solid #c9d5cf;border-radius:9px;background:#fff;font:inherit}.payment-proof-form small{font-size:12px;color:#61716b}.payment-proof-form .btn{margin-top:8px}.payment-refresh{display:block;width:100%;margin-top:14px;padding:11px;border:1px solid #064A45;border-radius:999px;background:#fff;color:#064A45;font:600 14px 'Hind Vadodara',sans-serif;cursor:pointer}.payment-proof-form[hidden],#payment-amount-box[hidden]{display:none!important}
+</style>
 
 </body>
 </html>

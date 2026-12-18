@@ -515,48 +515,124 @@ function renderCart() {
   function closeCart(){cartPanel?.classList.remove('is-open');cartPanel?.setAttribute('aria-hidden','true');if(cartBackdrop)cartBackdrop.hidden=true;}
   document.querySelector('.cart-trigger')?.addEventListener('click',openCart);document.querySelector('.cart-close')?.addEventListener('click',closeCart);cartBackdrop?.addEventListener('click',closeCart);
   const checkoutForm=document.getElementById('checkout-form');
-  checkoutForm?.addEventListener('submit',event=>{
+  const paymentOverlay = document.getElementById('payment-overlay');
+  const paymentOrderRef = document.getElementById('payment-order-ref');
+  const paymentWhatsAppButton = document.getElementById('payment-whatsapp-button');
+  const paymentRefreshButton = document.getElementById('payment-refresh-button');
+  const paymentStatusText = document.getElementById('payment-status-text');
+  const paymentAmountBox = document.getElementById('payment-amount-box');
+  const paymentProofForm = document.getElementById('payment-proof-form');
+  const paymentProofMessage = document.getElementById('payment-proof-message');
+  let currentPaymentOrder = '';
+  let currentPaymentCustomer = null;
+  let currentPaymentData = null;
+  let checkoutBusy = false;
+
+  function jsonpRequest(params, timeoutMs=12000) {
+    return new Promise((resolve,reject)=>{
+      const callbackName='dhPaymentCb_'+Date.now()+'_'+Math.floor(Math.random()*100000);
+      const script=document.createElement('script'); let settled=false;
+      const timer=setTimeout(()=>finish(new Error('Server response timeout')),timeoutMs);
+      function finish(error,data){if(settled)return;settled=true;clearTimeout(timer);script.remove();try{delete window[callbackName];}catch(_){window[callbackName]=undefined;}error?reject(error):resolve(data);}
+      window[callbackName]=data=>finish(null,data);
+      script.onerror=()=>finish(new Error('Server connection failed'));
+      const query=new URLSearchParams({...params,callback:callbackName,_:String(Date.now())});
+      script.src=`${ORDER_SHEET_URL}?${query.toString()}`;document.head.appendChild(script);
+    });
+  }
+  const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+  async function waitForOrderSaved(orderId,mobile){
+    for(let i=0;i<12;i++){
+      try{const result=await jsonpRequest({action:'paymentStatus',orderId,mobile});if(result&&result.success&&result.found)return result;}catch(_){ }
+      await delay(1800);
+    }
+    throw new Error('ઓર્ડર સેવ થયાની ખાતરી મળી નથી. કૃપા કરીને WhatsApp પર સંપર્ક કરો; હાલ Payment કરશો નહીં.');
+  }
+  async function refreshPaymentStatus(){
+    if(!currentPaymentOrder||!currentPaymentCustomer)return;
+    if(paymentStatusText)paymentStatusText.textContent='તમારી ચુકવણીની વિગતો તપાસી રહ્યા છીએ...';
+    try{
+      const status=await jsonpRequest({action:'paymentStatus',orderId:currentPaymentOrder,mobile:currentPaymentCustomer.phone});
+      if(!status||!status.success||!status.found)throw new Error('ઓર્ડરની માહિતી મળી નથી.');
+      currentPaymentData=status;
+if(status.paymentStatus==='Rejected'){
+  if(paymentStatusText) paymentStatusText.textContent='તમારું Payment Admin દ્વારા Rejected કરવામાં આવ્યું છે. કૃપા કરીને Admin નો WhatsApp પર સંપર્ક કરો.';
+  if(paymentAmountBox) paymentAmountBox.hidden=true;
+  if(paymentProofForm) paymentProofForm.hidden=true;
+}else if(status.paymentStatus==='Verified'){
+        if(paymentStatusText)paymentStatusText.textContent='તમારું Payment Admin દ્વારા Verified થયું છે. આભાર!';
+        if(paymentAmountBox)paymentAmountBox.hidden=true;
+        if(paymentProofForm)paymentProofForm.hidden=true;
+      }else if(status.proofSubmitted){
+        if(paymentStatusText)paymentStatusText.textContent='તમારો UTR અને Screenshot મળ્યો છે. બેંક ચકાસણી પછી Admin Payment Verified કરશે.';
+        if(paymentAmountBox)paymentAmountBox.hidden=true;
+        if(paymentProofForm)paymentProofForm.hidden=true;
+      }else if(status.amountReady){
+        if(paymentStatusText)paymentStatusText.textContent='Admin દ્વારા અંતિમ રકમ કન્ફર્મ થઈ છે. નીચેની રકમ ચૂકવો.';
+        const amountNode=document.getElementById('payment-final-amount');
+        if(amountNode)amountNode.textContent=`₹${formatPrice(status.totalAmount)}`;
+        if(paymentAmountBox)paymentAmountBox.hidden=false;
+        if(paymentProofForm)paymentProofForm.hidden=false;
+      }else{
+        if(paymentStatusText)paymentStatusText.textContent='Admin WhatsApp પર અંતિમ રકમ અને Delivery Charge કન્ફર્મ કરી રહ્યા છે. હજી Payment કરશો નહીં.';
+        if(paymentAmountBox)paymentAmountBox.hidden=true;
+        if(paymentProofForm)paymentProofForm.hidden=true;
+      }
+    }catch(err){if(paymentStatusText)paymentStatusText.textContent=err.message||'હાલ સ્થિતિ તપાસી શકાતી નથી. ફરી પ્રયાસ કરો.';}
+  }
+  checkoutForm?.addEventListener('submit',async event=>{
     event.preventDefault();
-    if(!cart.length||!checkoutForm.reportValidity())return;
+    if(checkoutBusy||!cart.length||!checkoutForm.reportValidity())return;
+    const submitButton=checkoutForm.querySelector('.checkout-btn');
     const data=new FormData(checkoutForm);
     const customer={name:String(data.get('customerName')||'').trim(),phone:String(data.get('customerPhone')||'').trim(),city:String(data.get('customerCity')||'').trim(),pincode:String(data.get('customerPincode')||'').trim(),address:String(data.get('customerAddress')||'').trim()};
     const phoneInput=document.getElementById('customer-phone');
     if(!/^[6-9][0-9]{9}$/.test(customer.phone)){phoneInput.setCustomValidity('કૃપા કરીને સાચો 10 અંકનો મોબાઇલ નંબર દાખલ કરો.');phoneInput.reportValidity();phoneInput.setCustomValidity('');return;}
     const pinInput=document.getElementById('customer-pincode');
     if(!/^[0-9]{6}$/.test(customer.pincode)){pinInput.setCustomValidity('કૃપા કરીને 6 અંકનો પિનકોડ દાખલ કરો.');pinInput.reportValidity();pinInput.setCustomValidity('');return;}
-    const checkoutValue = cart.reduce((sum, item) => sum + (activePrice(item) ? Number(item.sellingPrice) * item.quantity : 0), 0);
-    trackGA4('begin_checkout', {
-      currency: 'INR',
-      ...(checkoutValue > 0 ? {value: checkoutValue} : {}),
-      items: cart.map(item => analyticsItem(item, item.quantity))
-    });
+    const checkoutValue=cart.reduce((sum,item)=>sum+(activePrice(item)?Number(item.sellingPrice)*item.quantity:0),0);
+    trackGA4('begin_checkout',{currency:'INR',...(checkoutValue>0?{value:checkoutValue}:{}),items:cart.map(item=>analyticsItem(item,item.quantity))});
     const now=new Date();const stamp=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0'),String(now.getHours()).padStart(2,'0'),String(now.getMinutes()).padStart(2,'0')].join('');
     const orderId=`DJC-${stamp}-${String(Math.floor(Math.random()*900)+100)}`;
     const lines=cart.map((item,i)=>`${i+1}. ${item.name} — જથ્થો: ${item.quantity}`).join('\n');
-    const orderData = {
-  orderId: orderId,
-  customerName: customer.name,
-  customerPhone: customer.phone,
-  address: customer.address,
-  city: customer.city,
-  pincode: customer.pincode,
-  products: cart.map(item => ({
-    productId: item.productId || item.id,
-    name: item.name,
-    quantity: item.quantity
-  }))
-};
-
-fetch(ORDER_SHEET_URL, {
-  method: 'POST',
-  mode: 'no-cors',
-  headers: {
-    'Content-Type': 'text/plain;charset=utf-8'
-  },
-  body: JSON.stringify(orderData)
-}).catch(error => console.error('Order Register Error:', error));
-    const message=`નમસ્તે Divyajyot Hastkala, હું નીચે મુજબ ઓર્ડર આપવા ઇચ્છું છું.\n\nઓર્ડર રેફરન્સ: ${orderId}\n\nગ્રાહકનું નામ: ${customer.name}\nમોબાઇલ: ${customer.phone}\nસરનામું: ${customer.address}, ${customer.city} - ${customer.pincode}\n\nપ્રોડક્ટ્સ:\n${lines}\n\nકૃપા કરીને કુલ કિંમત, ઉપલબ્ધતા, ડિલિવરી ચાર્જ અને અંદાજિત ડિલિવરી સમયની પુષ્ટિ કરશો. આ મેસેજ મોકલ્યા પછી ઓર્ડર કન્ફર્મેશન આપશો.`;
-    whatsapp(message);
+    const allPricesAvailable=cart.every(item=>activePrice(item));
+    const indicativeSubtotal=allPricesAvailable?cart.reduce((sum,item)=>sum+Number(item.sellingPrice)*item.quantity,0):0;
+    const orderData={orderId,customerName:customer.name,customerPhone:customer.phone,address:customer.address,city:customer.city,pincode:customer.pincode,indicativeSubtotal,products:cart.map(item=>({productId:item.productId||item.id,name:item.name,quantity:item.quantity}))};
+    checkoutBusy=true;if(submitButton){submitButton.disabled=true;submitButton.textContent='ઓર્ડર સેવ થઈ રહ્યો છે...';}
+    try{
+      // Apps Script POST is opaque in browsers; confirm the saved Payments row through JSONP before showing the order state.
+      await fetch(ORDER_SHEET_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(orderData)});
+      await waitForOrderSaved(orderId,customer.phone);
+      currentPaymentOrder=orderId;currentPaymentCustomer=customer;
+      if(paymentOrderRef)paymentOrderRef.textContent=orderId;
+      const subtotalText=allPricesAvailable?`વેબસાઇટ મુજબ પ્રોડક્ટ સબટોટલ: ₹${formatPrice(indicativeSubtotal)} (ડિલિવરી ચાર્જ બાકી)`:'પ્રોડક્ટની કિંમત Admin દ્વારા કન્ફર્મ કરવાની બાકી';
+      const message=`નમસ્તે Divyajyot Hastkala, મારો ઓર્ડર સફળતાપૂર્વક નોંધાયો છે.\n\nઓર્ડર રેફરન્સ: ${orderId}\nગ્રાહક: ${customer.name}\nમોબાઇલ: ${customer.phone}\nસરનામું: ${customer.address}, ${customer.city} - ${customer.pincode}\n\nપ્રોડક્ટ્સ:\n${lines}\n\n${subtotalText}\n\nકૃપા કરીને ઉપલબ્ધતા, અંતિમ કિંમત અને Delivery Charge કન્ફર્મ કરશો. Admin દ્વારા અંતિમ રકમ જણાવ્યા પછી જ UPI Payment કરીશ.`;
+      whatsapp(message);
+      showPaymentInstructions(orderId,customer);
+      cart=[];saveCart();closeCart();
+      await refreshPaymentStatus();
+    }catch(err){alert(err.message||'ઓર્ડર સેવ કરવામાં સમસ્યા આવી. કૃપા કરીને WhatsApp પર સંપર્ક કરો.');}
+    finally{checkoutBusy=false;if(submitButton){submitButton.disabled=cart.length===0;submitButton.textContent='WhatsApp પર ઓર્ડર મોકલો ↗';}}
+  });
+  function showPaymentInstructions(orderId,customer){currentPaymentOrder=orderId;currentPaymentCustomer=customer;if(paymentOrderRef)paymentOrderRef.textContent=orderId;if(paymentOverlay){paymentOverlay.hidden=false;document.body.classList.add('payment-open');}}
+  function closePaymentInstructions(){if(paymentOverlay)paymentOverlay.hidden=true;document.body.classList.remove('payment-open');}
+  document.getElementById('payment-close')?.addEventListener('click',closePaymentInstructions);
+  document.getElementById('payment-close-secondary')?.addEventListener('click',closePaymentInstructions);
+  paymentOverlay?.addEventListener('click',event=>{if(event.target===paymentOverlay)closePaymentInstructions();});
+  paymentRefreshButton?.addEventListener('click',refreshPaymentStatus);
+  paymentProofForm?.addEventListener('submit',async event=>{
+    event.preventDefault();if(!currentPaymentOrder||!currentPaymentCustomer||!currentPaymentData?.amountReady||!paymentProofForm.reportValidity())return;
+    const utrInput=document.getElementById('payment-utr');const fileInput=document.getElementById('payment-screenshot');const file=fileInput?.files?.[0];
+    if(!file||!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>1300000){if(paymentProofMessage)paymentProofMessage.textContent='JPG, PNG અથવા WEBP Screenshot પસંદ કરો (મહત્તમ 1.3 MB).';return;}
+    const submit=paymentProofForm.querySelector('button[type="submit"]');if(submit)submit.disabled=true;
+    try{
+      const base64=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result||'').split(',')[1]||'');reader.onerror=()=>reject(new Error('Screenshot વાંચી શકાયો નથી.'));reader.readAsDataURL(file);});
+      const payload={action:'submitPaymentProof',orderId:currentPaymentOrder,mobile:currentPaymentCustomer.phone,utr:String(utrInput.value||'').trim(),screenshotBase64:base64,screenshotMimeType:file.type};
+      await fetch(ORDER_SHEET_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)});
+      await delay(1800);await refreshPaymentStatus();
+      if(paymentProofMessage)paymentProofMessage.textContent='તમારી માહિતી મોકલાઈ છે. થોડી ક્ષણમાં સ્થિતિ Refresh કરો; Admin બેંકમાં ચકાસણી કરશે.';
+    }catch(err){if(paymentProofMessage)paymentProofMessage.textContent=err.message||'માહિતી મોકલી શકાઈ નથી.';}
+    finally{if(submit)submit.disabled=false;}
   });
 
   // CUSTOMER REVIEWS V2 — separate API; existing Order Management remains untouched.
