@@ -38,6 +38,20 @@ const parsePrice = value => Number(String(value ?? '').replace(/[₹,\s]/g, ''))
     }
   };
   const productGrid = document.querySelector('.product-grid');
+  // GA4 ecommerce tracking: send product events without collecting customer-identifying data.
+  const trackGA4 = (eventName, params) => {
+    if (typeof window.gtag === 'function') window.gtag('event', eventName, params);
+  };
+  const analyticsItem = (product, quantity = 1) => {
+    const item = {
+      item_id: String(product.productId || product.id || ''),
+      item_name: String(product.name || ''),
+      item_category: String(product.category || 'handmade'),
+      quantity
+    };
+    if (activePrice(product)) item.price = Number(product.sellingPrice);
+    return item;
+  };
   const staticProductFallbacks = new Map(productCards.map(card => [card.dataset.productId, {
     image: card.querySelector('img')?.getAttribute('src') || '',
     description: card.querySelector('.product-info p')?.textContent.trim() || '',
@@ -188,6 +202,19 @@ const parsePrice = value => Number(String(value ?? '').replace(/[₹,\s]/g, ''))
       return 0;
     });
     grid.replaceChildren(...ordered.slice(0,4).map(makeProductCard));
+    trackGA4('view_item_list', {
+      item_list_id: 'featured_jhula_collection',
+      item_list_name: 'Featured Jhula Collection',
+      items: ordered.slice(0,4).map((item, index) => {
+        const product = {
+          productId: item.productId,
+          name: String(item.nameGujarati || item.nameEnglish || 'હસ્તકલા પ્રોડક્ટ').trim(),
+          category: categoryForWebsite(item.category),
+          ...(pricingById.get(String(item.productId || '').trim()) || {})
+        };
+        return {...analyticsItem(product), index};
+      })
+    });
   }
 
   function renderWebsiteProducts(items) {
@@ -197,6 +224,20 @@ const parsePrice = value => Number(String(value ?? '').replace(/[₹,\s]/g, ''))
     const published = items;
     published.forEach(item => websiteProductsById.set(String(item.productId), item));
     productGrid.replaceChildren(...published.map(makeProductCard));
+    trackGA4('view_item_list', {
+      item_list_id: 'all_products',
+      item_list_name: 'All Products',
+      items: published.map((item, index) => {
+        const productId = String(item.productId || '').trim();
+        const product = {
+          productId,
+          name: String(item.nameGujarati || item.nameEnglish || 'હસ્તકલા પ્રોડક્ટ').trim(),
+          category: categoryForWebsite(item.category),
+          ...(pricingById.get(productId) || {})
+        };
+        return {...analyticsItem(product), index};
+      })
+    });
     renderFeaturedJhulas(published);
     productCards = [...productGrid.querySelectorAll('.product-card')];
     const activeFilter = document.querySelector('.filter.active')?.dataset.filter || 'all';
@@ -374,7 +415,22 @@ originalPrice: parsePrice(item.originalPrice),
   };
 
   const openDetails = card => {
-    activeProduct = productFromCard(card);
+    const selectedProduct = productFromCard(card);
+    const alreadyOpenForSameProduct = Boolean(modal && !modal.hidden && activeProduct?.productId === selectedProduct.productId);
+    if (!alreadyOpenForSameProduct) {
+      const item = analyticsItem(selectedProduct);
+      trackGA4('select_item', {
+        item_list_id: 'all_products',
+        item_list_name: 'All Products',
+        items: [item]
+      });
+      trackGA4('view_item', {
+        currency: 'INR',
+        ...(activePrice(selectedProduct) ? {value: Number(selectedProduct.sellingPrice)} : {}),
+        items: [item]
+      });
+    }
+    activeProduct = selectedProduct;
     document.getElementById('detail-title').textContent = activeProduct.name;
     document.getElementById('detail-description').textContent = activeProduct.description;
     const image = document.getElementById('detail-image');
@@ -394,7 +450,19 @@ originalPrice: parsePrice(item.originalPrice),
 
   const saveCart = () => { try { localStorage.setItem('divyajyot-cart-v1', JSON.stringify(cart)); } catch (_) {} renderCart(); };
   const addToCart = product => { const found = cart.find(item => item.id === product.id); if (found) found.quantity = Math.min(20,found.quantity+product.quantity); else cart.push(product); saveCart(); };
-  modal?.querySelector('.add-cart-btn')?.addEventListener('click', () => { if (!activeProduct) return; addToCart({...activeProduct,quantity:Math.max(1,Math.min(20,Number(quantityInput.value)||1))}); closeDetails(); openCart(); });
+  modal?.querySelector('.add-cart-btn')?.addEventListener('click', () => {
+    if (!activeProduct) return;
+    const quantity = Math.max(1,Math.min(20,Number(quantityInput.value)||1));
+    const item = analyticsItem(activeProduct, quantity);
+    trackGA4('add_to_cart', {
+      currency: 'INR',
+      ...(activePrice(activeProduct) ? {value: Number(activeProduct.sellingPrice) * quantity} : {}),
+      items: [item]
+    });
+    addToCart({...activeProduct,quantity});
+    closeDetails();
+    openCart();
+  });
   modal?.querySelector('.detail-whatsapp')?.addEventListener('click', () => { if (activeProduct) whatsapp(`નમસ્તે Divyajyot Hastkala, મને ${activeProduct.name} વિશે કિંમત અને ઉપલબ્ધતાની માહિતી જોઈએ છે.`); });
 
   
@@ -456,6 +524,12 @@ function renderCart() {
     if(!/^[6-9][0-9]{9}$/.test(customer.phone)){phoneInput.setCustomValidity('કૃપા કરીને સાચો 10 અંકનો મોબાઇલ નંબર દાખલ કરો.');phoneInput.reportValidity();phoneInput.setCustomValidity('');return;}
     const pinInput=document.getElementById('customer-pincode');
     if(!/^[0-9]{6}$/.test(customer.pincode)){pinInput.setCustomValidity('કૃપા કરીને 6 અંકનો પિનકોડ દાખલ કરો.');pinInput.reportValidity();pinInput.setCustomValidity('');return;}
+    const checkoutValue = cart.reduce((sum, item) => sum + (activePrice(item) ? Number(item.sellingPrice) * item.quantity : 0), 0);
+    trackGA4('begin_checkout', {
+      currency: 'INR',
+      ...(checkoutValue > 0 ? {value: checkoutValue} : {}),
+      items: cart.map(item => analyticsItem(item, item.quantity))
+    });
     const now=new Date();const stamp=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0'),String(now.getHours()).padStart(2,'0'),String(now.getMinutes()).padStart(2,'0')].join('');
     const orderId=`DJC-${stamp}-${String(Math.floor(Math.random()*900)+100)}`;
     const lines=cart.map((item,i)=>`${i+1}. ${item.name} — જથ્થો: ${item.quantity}`).join('\n');
