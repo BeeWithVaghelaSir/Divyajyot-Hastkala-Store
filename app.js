@@ -805,6 +805,46 @@ myOrdersForm?.addEventListener('submit', async (event) => {
       details.append(payAgain);
     }
 
+    // A receipt is available only after the server confirms Verified status.
+    if (order.paymentStatus === 'Verified') {
+      const receiptButton = document.createElement('button');
+      receiptButton.type = 'button';
+      receiptButton.className = 'btn primary';
+      receiptButton.textContent = 'Download Payment Receipt (PDF)';
+      receiptButton.addEventListener('click', async () => {
+        receiptButton.disabled = true;
+        receiptButton.textContent = 'Receipt તૈયાર થઈ રહી છે...';
+        try {
+          const receipt = await jsonpRequest({
+            action: 'downloadReceipt',
+            orderId: order.orderId,
+            mobile
+          });
+          if (!receipt || !receipt.success || !receipt.pdfBase64) {
+            throw new Error(receipt && receipt.error ? receipt.error : 'Receipt બનાવી શકાયું નથી.');
+          }
+          const binary = atob(receipt.pdfBase64);
+          const bytes = new Uint8Array(binary.length);
+          for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+          const blob = new Blob([bytes], { type: 'application/pdf' });
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          link.href = url;
+          link.download = receipt.fileName || `Divyajyot-Receipt-${order.orderId}.pdf`;
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+        } catch (error) {
+          alert(error.message || 'Receipt download કરવામાં સમસ્યા આવી.');
+        } finally {
+          receiptButton.disabled = false;
+          receiptButton.textContent = 'Download Payment Receipt (PDF)';
+        }
+      });
+      details.append(receiptButton);
+    }
+
     myOrdersResult.append(details);
 
   } catch (error) {
