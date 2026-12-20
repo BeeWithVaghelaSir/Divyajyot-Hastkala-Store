@@ -448,6 +448,25 @@ originalPrice: parsePrice(item.originalPrice),
   modal?.querySelectorAll('[data-quantity]').forEach(button => button.addEventListener('click', () => { const n = Math.max(1, Math.min(20, Number(quantityInput.value) || 1)); quantityInput.value = String(button.dataset.quantity === 'plus' ? Math.min(20,n+1) : Math.max(1,n-1)); }));
   quantityInput?.addEventListener('change', () => quantityInput.value = String(Math.max(1,Math.min(20,Number(quantityInput.value)||1))));
 
+  const kariyavarColor = document.getElementById('kariyavar-color');
+  const kariyavarCustomColor = document.getElementById('kariyavar-custom-color');
+  const kariyavarCustomLabel = document.getElementById('kariyavar-custom-label');
+  kariyavarColor?.addEventListener('change', () => {
+    const custom = kariyavarColor.value === 'Other Custom Color Combination';
+    if (kariyavarCustomColor) { kariyavarCustomColor.hidden = !custom; kariyavarCustomColor.required = custom; if (!custom) kariyavarCustomColor.value = ''; }
+    if (kariyavarCustomLabel) kariyavarCustomLabel.hidden = !custom;
+  });
+  document.getElementById('add-kariyavar-combo')?.addEventListener('click', () => {
+    const color = String(kariyavarColor?.value || '').trim();
+    const custom = String(kariyavarCustomColor?.value || '').trim();
+    if (!color) { alert('કૃપા કરીને કલર કોમ્બિનેશન પસંદ કરો.'); kariyavarColor?.focus(); return; }
+    if (color === 'Other Custom Color Combination' && !custom) { alert('કસ્ટમ કલર કોમ્બિનેશન લખો.'); kariyavarCustomColor?.focus(); return; }
+    const colorText = color === 'Other Custom Color Combination' ? `Custom: ${custom}` : color;
+    const item = {id:'KARIYAVAR-FULL-COMBO',productId:'KARIYAVAR-FULL-COMBO',name:'Royal Wedding Kariyavar Full Combo (9 Pieces)',description:'Toran Set (3), Jummar Set (2), Napkin Stand, Teddy Jhulo, Mobile Hanger, Matuki',image:'https://raw.githubusercontent.com/BeeWithVaghelaSir/Divyajyot-Hastkala-Store/main/images/banners/Royal-Wedding-Kariyavar-Collection-Final.png',priceStatus:'Active',sellingPrice:3333,originalPrice:3333,quantity:1,customization:`Color Combination: ${colorText}`};
+    addToCart(item);
+    openCart();
+  });
+
   const saveCart = () => { try { localStorage.setItem('divyajyot-cart-v1', JSON.stringify(cart)); } catch (_) {} renderCart(); };
   const addToCart = product => { const found = cart.find(item => item.id === product.id); if (found) found.quantity = Math.min(20,found.quantity+product.quantity); else cart.push(product); saveCart(); };
   modal?.querySelector('.add-cart-btn')?.addEventListener('click', () => {
@@ -491,7 +510,7 @@ function renderCart() {
       <img src="${escapeAttr(item.image)}" alt="${escapeAttr(item.name)}">
       <div>
         <h3>${escapeHtml(item.name)}</h3>
-        <small>${escapeHtml(priceLabel(item))}</small>
+        <small>${escapeHtml(priceLabel(item))}${item.customization ? `<br>${escapeHtml(item.customization)}` : ''}</small>
         <div class="cart-row-actions">
           <button type="button" data-cart-action="minus" data-index="${index}">−</button>
           <b>${item.quantity}</b>
@@ -596,10 +615,10 @@ if(status.paymentStatus==='Rejected'){
     trackGA4('begin_checkout',{currency:'INR',...(checkoutValue>0?{value:checkoutValue}:{}),items:cart.map(item=>analyticsItem(item,item.quantity))});
     const now=new Date();const stamp=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0'),String(now.getHours()).padStart(2,'0'),String(now.getMinutes()).padStart(2,'0')].join('');
     const orderId=`DJC-${stamp}-${String(Math.floor(Math.random()*900)+100)}`;
-    const lines=cart.map((item,i)=>`${i+1}. ${item.name} — જથ્થો: ${item.quantity}`).join('\n');
+    const lines=cart.map((item,i)=>`${i+1}. ${item.name} — જથ્થો: ${item.quantity}${item.customization ? `\n   ${item.customization}` : ''}`).join('\n');
     const allPricesAvailable=cart.every(item=>activePrice(item));
     const indicativeSubtotal=allPricesAvailable?cart.reduce((sum,item)=>sum+Number(item.sellingPrice)*item.quantity,0):0;
-    const orderData={orderId,customerName:customer.name,customerPhone:customer.phone,address:customer.address,city:customer.city,pincode:customer.pincode,indicativeSubtotal,products:cart.map(item=>({productId:item.productId||item.id,name:item.name,quantity:item.quantity}))};
+    const orderData={orderId,customerName:customer.name,customerPhone:customer.phone,address:customer.address,city:customer.city,pincode:customer.pincode,indicativeSubtotal,products:cart.map(item=>({productId:item.productId||item.id,name:item.customization ? `${item.name} (${item.customization})` : item.name,quantity:item.quantity}))};
     checkoutBusy=true;if(submitButton){submitButton.disabled=true;submitButton.textContent='ઓર્ડર સેવ થઈ રહ્યો છે...';}
     try{
       // Apps Script POST is opaque in browsers; confirm the saved Payments row through JSONP before showing the order state.

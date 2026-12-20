@@ -1479,3 +1479,28 @@ section[id], main[id] { scroll-margin-top: 100px; }
   html { scroll-behavior: auto; }
   .topbar nav a, .nav-cta, .product-card, .style-item, .occasion-card { transition: none !important; }
 }
+
+
+/* Royal Kariyavar Collection — scoped premium combo section */
+.kariyavar-section{scroll-margin-top:100px;padding:clamp(48px,7vw,88px) 20px;background:linear-gradient(135deg,#f7f3e8 0%,#fffdf7 48%,#e9f1ed 100%);color:#173f3b}
+.kariyavar-inner{max-width:1080px;margin:0 auto;text-align:center}
+.kariyavar-section h2{font-family:inherit;font-size:clamp(30px,4.5vw,48px);line-height:1.18;margin:12px 0;color:#064a45}
+.kariyavar-section h2 em{color:#b18a48;font-style:normal}
+.kariyavar-intro{color:#64736c;font-size:16px;margin:0 auto 26px}
+.kariyavar-banner-card{max-width:900px;margin:0 auto 28px;border:1px solid rgba(177,138,72,.5);border-radius:20px;overflow:hidden;box-shadow:0 16px 38px rgba(6,74,69,.12)}
+.kariyavar-banner-card img{display:block;width:100%;height:auto}
+.kariyavar-combo-card{max-width:700px;margin:0 auto;padding:clamp(22px,4vw,38px);background:#fff;border:1px solid rgba(177,138,72,.48);border-radius:22px;box-shadow:0 18px 46px rgba(6,74,69,.10);text-align:left}
+.kariyavar-combo-heading{display:flex;flex-direction:column;align-items:center;gap:5px;padding:0 0 20px;border-bottom:1px solid #eee5d3;text-align:center}
+.kariyavar-combo-heading span{font-size:11px;letter-spacing:2px;font-weight:800;color:#98743c}
+.kariyavar-combo-heading strong{font-size:clamp(42px,7vw,58px);line-height:1.1;color:#064a45}
+.kariyavar-combo-heading small{color:#68776f}
+.kariyavar-combo-card h3{margin:22px 0 10px;color:#064a45;font-size:20px}
+.kariyavar-items{list-style:none;counter-reset:combo;padding:0;margin:0;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kariyavar-items li{counter-increment:combo;display:flex;justify-content:space-between;gap:10px;padding:13px 14px;background:#f8f6ef;border:1px solid #eee6d6;border-radius:10px;font-size:14px}
+.kariyavar-items li b:before{content:counter(combo) '. ';color:#b18a48}.kariyavar-items li span{white-space:nowrap;color:#77827a;font-size:12px}
+.kariyavar-total-note{text-align:center;color:#98743c;font-weight:700;margin:17px 0 22px}
+.kariyavar-color-picker{display:grid;gap:9px;margin:0 0 18px}.kariyavar-color-picker label{font-weight:700;color:#234c46;font-size:14px}
+.kariyavar-color-picker select,.kariyavar-color-picker input{width:100%;min-height:48px;border:1px solid #d8c9a8;border-radius:9px;background:#fff;padding:0 13px;color:#263d38;font:inherit}
+.kariyavar-add-btn{display:block;width:100%;min-height:54px;border:0;border-radius:10px;background:linear-gradient(110deg,#064a45,#0c6259);color:#fff;font-size:16px;font-weight:800;cursor:pointer;box-shadow:0 8px 20px rgba(6,74,69,.2)}
+.kariyavar-add-btn:hover{filter:brightness(1.08)}.kariyavar-footnote{text-align:center;font-size:12px;color:#748078;margin:12px 0 0}
+@media(max-width:600px){.kariyavar-section{padding-inline:14px}.kariyavar-items{grid-template-columns:1fr}.kariyavar-items li{padding:12px}.kariyavar-combo-card{border-radius:16px}}
