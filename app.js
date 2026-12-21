@@ -810,20 +810,32 @@ myOrdersForm?.addEventListener('submit', async (event) => {
 
     details.append(heading, info);
 
-    if (order.paymentStatus === 'Rejected') {
-      const payAgain = document.createElement('button');
-      payAgain.type = 'button';
-      payAgain.className = 'btn primary';
-      payAgain.textContent = 'Pay Again';
+    // Existing orders can be paid from this page. The payment overlay checks
+    // the live server amount/status before showing the UPI and proof form.
+    if (order.paymentStatus !== 'Verified') {
+      const payButton = document.createElement('button');
+      payButton.type = 'button';
+      payButton.className = 'btn primary my-order-pay-button';
+      payButton.textContent = order.paymentStatus === 'Rejected'
+        ? 'Pay Again / ફરી Payment કરો'
+        : 'Pay Now / Payment Details';
 
-      payAgain.addEventListener('click', async () => {
+      payButton.addEventListener('click', async () => {
         const customer = { name: order.customerName, phone: mobile };
         showPaymentInstructions(order.orderId, customer);
         await refreshPaymentStatus();
       });
-
-      details.append(payAgain);
+      details.append(payButton);
     }
+
+    const continueShopping = document.createElement('a');
+    continueShopping.className = 'btn my-order-continue-shopping';
+    continueShopping.href = '#products';
+    continueShopping.textContent = '🛍️ Continue Shopping';
+    continueShopping.addEventListener('click', () => {
+      document.getElementById('products')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    details.append(continueShopping);
 
     // A receipt is available only after the server confirms Verified status.
     if (order.paymentStatus === 'Verified') {
