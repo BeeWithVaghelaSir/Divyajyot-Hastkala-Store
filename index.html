@@ -13,6 +13,12 @@
 <link href="styles.css?v=11" rel="stylesheet"/>
 <link href="gallery.css?v=1" rel="stylesheet"/>
 <style>
+/* Product-level customization field */
+.product-customization-field{margin:18px 0 14px;padding:14px;border:1px solid #d8c18a;border-radius:14px;background:linear-gradient(135deg,#fffdf5 0%,#f5f0df 100%);font-family:'Hind Vadodara',sans-serif}
+.product-customization-field label{display:block;margin-bottom:7px;color:#064A45;font-weight:700;font-size:15px}
+.product-customization-field textarea{display:block;width:100%;min-height:82px;resize:vertical;padding:11px 12px;border:1px solid #c9c1a9;border-radius:10px;background:#fff;color:#173f3b;font:14px 'Hind Vadodara',sans-serif;line-height:1.55;box-sizing:border-box}
+.product-customization-field textarea:focus{outline:2px solid #b58a36;outline-offset:1px}
+.product-customization-field small{display:block;margin-top:6px;color:#68766f;font-size:12px}
 /* Washable-care badge: brand-matched and responsive */
 .washable-care{margin:16px 0;padding:14px 16px;border:1px solid #d8c18a;border-left:4px solid #064A45;border-radius:14px;background:linear-gradient(135deg,#fffdf5 0%,#f5f0df 100%);color:#173f3b;font-family:'Hind Vadodara',sans-serif;font-size:14px;line-height:1.55}
 .washable-care-title{display:flex;align-items:center;gap:8px;margin-bottom:6px;color:#064A45;font-weight:700;font-size:16px}
@@ -482,6 +488,11 @@ gtag('config', 'G-9WQYBEN4MP');
     <li>ધોયા પછી છાયામાં સારી રીતે સૂકવો.</li>
     <li>સંપૂર્ણ સૂકાયા પછી સૂકી અને હવાદાર જગ્યાએ રાખો.</li>
   </ul>
+</div>
+<div class="product-customization-field">
+  <label for="detail-customization">તમારી પસંદગી મુજબ Customization (વૈકલ્પિક)</label>
+  <textarea id="detail-customization" rows="3" maxlength="300" placeholder="જેમ કે: કયો રંગ, કલર કોમ્બિનેશન, ડિઝાઇન, સાઇઝ અથવા ખાસ સૂચના..."></textarea>
+  <small>તમારી પસંદગી ઓર્ડર સાથે અમને મળશે.</small>
 </div>
 <label class="quantity-label" for="detail-quantity">જથ્થો</label>
 <div class="quantity-control"><button aria-label="એક ઓછું" data-quantity="minus" type="button">−</button><input id="detail-quantity" max="20" min="1" type="number" value="1"/><button aria-label="એક વધારે" data-quantity="plus" type="button">+</button></div>

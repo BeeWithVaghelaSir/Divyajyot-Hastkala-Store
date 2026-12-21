@@ -438,7 +438,7 @@ originalPrice: parsePrice(item.originalPrice),
     image.alt = activeProduct.name;
     renderDetailGallery(activeProduct);
     updateDetailPrice();
-    quantityInput.value = '1'; modal.hidden = false; document.body.classList.add('store-modal-open');
+    quantityInput.value = '1'; const customizationInput = document.getElementById('detail-customization'); if (customizationInput) customizationInput.value = ''; modal.hidden = false; document.body.classList.add('store-modal-open');
   };
   const closeDetails = () => { modal.hidden = true; document.body.classList.remove('store-modal-open'); };
   productCards.forEach(card => card.querySelector('.details-btn')?.addEventListener('click', () => openDetails(card)));
@@ -468,7 +468,7 @@ originalPrice: parsePrice(item.originalPrice),
   });
 
   const saveCart = () => { try { localStorage.setItem('divyajyot-cart-v1', JSON.stringify(cart)); } catch (_) {} renderCart(); };
-  const addToCart = product => { const found = cart.find(item => item.id === product.id); if (found) found.quantity = Math.min(20,found.quantity+product.quantity); else cart.push(product); saveCart(); };
+  const addToCart = product => { const customizationKey = String(product.customization || '').trim(); const found = cart.find(item => item.id === product.id && String(item.customization || '').trim() === customizationKey); if (found) found.quantity = Math.min(20,found.quantity+product.quantity); else cart.push({...product,customization:customizationKey}); saveCart(); };
   modal?.querySelector('.add-cart-btn')?.addEventListener('click', () => {
     if (!activeProduct) return;
     const quantity = Math.max(1,Math.min(20,Number(quantityInput.value)||1));
@@ -478,11 +478,12 @@ originalPrice: parsePrice(item.originalPrice),
       ...(activePrice(activeProduct) ? {value: Number(activeProduct.sellingPrice) * quantity} : {}),
       items: [item]
     });
-    addToCart({...activeProduct,quantity});
+    const customization = String(document.getElementById('detail-customization')?.value || '').trim().slice(0,300);
+    addToCart({...activeProduct,quantity,customization});
     closeDetails();
     openCart();
   });
-  modal?.querySelector('.detail-whatsapp')?.addEventListener('click', () => { if (activeProduct) whatsapp(`નમસ્તે Divyajyot Hastkala, મને ${activeProduct.name} વિશે કિંમત અને ઉપલબ્ધતાની માહિતી જોઈએ છે.`); });
+  modal?.querySelector('.detail-whatsapp')?.addEventListener('click', () => { if (activeProduct) whatsapp(`નમસ્તે Divyajyot Hastkala, મને ${activeProduct.name} વિશે કિંમત અને ઉપલબ્ધતાની માહિતી જોઈએ છે.${document.getElementById('detail-customization')?.value.trim() ? `\nમારી પસંદગી: ${document.getElementById('detail-customization').value.trim()}` : ''}`); });
 
   
 function renderCart() {
@@ -618,7 +619,7 @@ if(status.paymentStatus==='Rejected'){
     const lines=cart.map((item,i)=>`${i+1}. ${item.name} — જથ્થો: ${item.quantity}${item.customization ? `\n   ${item.customization}` : ''}`).join('\n');
     const allPricesAvailable=cart.every(item=>activePrice(item));
     const indicativeSubtotal=allPricesAvailable?cart.reduce((sum,item)=>sum+Number(item.sellingPrice)*item.quantity,0):0;
-    const orderData={orderId,customerName:customer.name,customerPhone:customer.phone,address:customer.address,city:customer.city,pincode:customer.pincode,indicativeSubtotal,products:cart.map(item=>({productId:item.productId||item.id,name:item.customization ? `${item.name} (${item.customization})` : item.name,quantity:item.quantity}))};
+    const orderData={orderId,customerName:customer.name,customerPhone:customer.phone,address:customer.address,city:customer.city,pincode:customer.pincode,indicativeSubtotal,products:cart.map(item=>({productId:item.productId||item.id,name:item.name,quantity:item.quantity,customization:String(item.customization||'').trim()}))};
     checkoutBusy=true;if(submitButton){submitButton.disabled=true;submitButton.textContent='ઓર્ડર સેવ થઈ રહ્યો છે...';}
     try{
       // Apps Script POST is opaque in browsers; confirm the saved Payments row through JSONP before showing the order state.
