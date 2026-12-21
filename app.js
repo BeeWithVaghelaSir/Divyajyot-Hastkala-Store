@@ -462,7 +462,7 @@ originalPrice: parsePrice(item.originalPrice),
     if (!color) { alert('કૃપા કરીને કલર કોમ્બિનેશન પસંદ કરો.'); kariyavarColor?.focus(); return; }
     if (color === 'Other Custom Color Combination' && !custom) { alert('કસ્ટમ કલર કોમ્બિનેશન લખો.'); kariyavarCustomColor?.focus(); return; }
     const colorText = color === 'Other Custom Color Combination' ? `Custom: ${custom}` : color;
-    const item = {id:'KARIYAVAR-FULL-COMBO',productId:'KARIYAVAR-FULL-COMBO',name:'Royal Wedding Kariyavar Full Combo (9 Pieces)',description:'Toran Set (3), Jummar Set (2), Napkin Stand, Teddy Jhulo, Mobile Hanger, Matuki',image:'https://raw.githubusercontent.com/BeeWithVaghelaSir/Divyajyot-Hastkala-Store/main/images/banners/Royal-Wedding-Kariyavar-Collection-Final.png',priceStatus:'Active',sellingPrice:3333,originalPrice:3333,quantity:1,customization:`Color Combination: ${colorText}`};
+    const item = {id:'DH-021',productId:'DH-021',name:'Royal Wedding Kariyavar Full Combo (9 Pieces)',description:'Toran Set (3), Jummar Set (2), Napkin Stand, Teddy Jhulo, Mobile Hanger, Matuki',image:'https://raw.githubusercontent.com/BeeWithVaghelaSir/Divyajyot-Hastkala-Store/main/images/banners/Royal-Wedding-Kariyavar-Collection-Final.png',priceStatus:'Active',sellingPrice:3333,originalPrice:3333,quantity:1,customization:`Color Combination: ${colorText}`};
     addToCart(item);
     openCart();
   });
