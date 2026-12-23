@@ -58,7 +58,7 @@ const parsePrice = value => Number(String(value ?? '').replace(/[₹,\s]/g, ''))
     tag: card.querySelector('.tag')?.textContent.trim() || 'Handmade'
   }]));
   const websiteProductsById = new Map();
-  const PRODUCT_CACHE_KEY = 'divyajyot-website-products-v2';
+  const PRODUCT_CACHE_KEY = 'divyajyot-website-products-v3';
   const PRODUCT_CACHE_TTL = 30 * 1000; // 30 seconds; live Sheets data refreshes in the background.
   const categoryForWebsite = category => ({
     'Jhula Collection': 'swing',
@@ -135,92 +135,109 @@ const parsePrice = value => Number(String(value ?? '').replace(/[₹,\s]/g, ''))
     card.append(imageWrap, info);
     return card;
   };
-  // Home page: a compact featured Jhula Collection, powered by the same live Product Master data.
-  function ensureFeaturedJhulaSection() {
-    let section = document.getElementById('featured-jhula-collection');
-    if (section) return section;
+  // Homepage Product Display Management V2.
+  // Product Master Q (showOnHomepage) is the master switch.
+  // N (featuredProduct), R (newArrival), and S (bestSeller) select curated sections.
+  function ensureHomepageProductSections() {
+    let wrapper = document.getElementById('homepage-product-sections');
+    if (wrapper) return wrapper;
     const productsSection = document.getElementById('products');
     if (!productsSection) return null;
 
-    section = document.createElement('section');
-    section.id = 'featured-jhula-collection';
-    section.className = 'featured-jhula-section';
-    section.setAttribute('aria-labelledby', 'featured-jhula-title');
-    section.innerHTML = `
-      <div class="featured-jhula-heading">
-        <span class="eyebrow">HANDMADE COMFORT · JHULA COLLECTION</span>
-        <h2 id="featured-jhula-title">અમારું ખાસ <em>ઝૂલા કલેક્શન</em></h2>
-        <p>હાથથી ગૂંથેલી સુંદરતા અને આરામ — તમારી પસંદગી માટે ખાસ ડિઝાઇન્સ.</p>
-      </div>
-      <div class="featured-jhula-grid" id="featured-jhula-grid"></div>
-      <div class="featured-jhula-actions">
-        <button class="featured-jhula-view-all" id="featured-jhula-view-all" type="button">View All Jhula &amp; Swing <span aria-hidden="true">→</span></button>
-      </div>`;
-    productsSection.parentNode.insertBefore(section, productsSection);
+    wrapper = document.createElement('div');
+    wrapper.id = 'homepage-product-sections';
+    wrapper.innerHTML = `
+      <section class="dh-home-products" id="dh-home-picks" hidden>
+        <div class="dh-home-products-heading">
+          <span class="eyebrow">CURATED FOR YOU</span>
+          <h2>અમારી ખાસ <em>પસંદગી</em></h2>
+          <p>તમારા માટે પસંદ કરેલી ખાસ હસ્તકલા ડિઝાઇન્સ.</p>
+        </div>
+        <div class="dh-home-products-grid" id="dh-home-picks-grid"></div>
+      </section>
+      <section class="dh-home-products" id="dh-home-featured" hidden>
+        <div class="dh-home-products-heading">
+          <span class="eyebrow">FEATURED COLLECTION</span>
+          <h2>ખાસ <em>Featured</em> ડિઝાઇન્સ</h2>
+          <p>Divyajyot Hastkala ની પસંદગીની ડિઝાઇન્સ.</p>
+        </div>
+        <div class="dh-home-products-grid" id="dh-home-featured-grid"></div>
+      </section>
+      <section class="dh-home-products" id="dh-home-new" hidden>
+        <div class="dh-home-products-heading">
+          <span class="eyebrow">JUST ARRIVED</span>
+          <h2>નવી <em>આવક</em></h2>
+          <p>અમારી નવીનતમ હસ્તકલા ડિઝાઇન્સ.</p>
+        </div>
+        <div class="dh-home-products-grid" id="dh-home-new-grid"></div>
+      </section>
+      <section class="dh-home-products" id="dh-home-best" hidden>
+        <div class="dh-home-products-heading">
+          <span class="eyebrow">CUSTOMER FAVOURITES</span>
+          <h2>લોકપ્રિય <em>Best Sellers</em></h2>
+          <p>ગ્રાહકોની પસંદગીની હસ્તકલા ડિઝાઇન્સ.</p>
+        </div>
+        <div class="dh-home-products-grid" id="dh-home-best-grid"></div>
+      </section>`;
 
-    const style = document.createElement('style');
-    style.id = 'featured-jhula-styles';
-    style.textContent = `
-      .featured-jhula-section{padding:clamp(54px,6vw,82px) clamp(18px,5vw,6%);background:linear-gradient(180deg,#fffdf5 0%,#f3f6ef 100%)}
-      .featured-jhula-heading{max-width:760px;margin:0 auto 28px;text-align:center}
-      .featured-jhula-heading h2{margin:10px 0;color:var(--dh-teal,var(--teal,#064A45));font-size:clamp(28px,3.2vw,42px);line-height:1.25}
-      .featured-jhula-heading h2 em{color:#a77e39;font-style:normal}
-      .featured-jhula-heading p{margin:0;color:#75817b;font-size:15px;line-height:1.75}
-      .featured-jhula-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(12px,2vw,24px);max-width:1240px;margin:0 auto}
-      .featured-jhula-grid .product-card{min-width:0}
-      .featured-jhula-actions{display:flex;justify-content:center;margin-top:28px}
-      .featured-jhula-view-all{display:inline-flex;align-items:center;gap:12px;min-height:46px;padding:11px 22px;border:1px solid #064A45;border-radius:999px;background:#064A45;color:#fff;font:600 14px 'Hind Vadodara',sans-serif;cursor:pointer;transition:background .2s ease,transform .2s ease}
-      .featured-jhula-view-all:hover{background:#043B37;transform:translateY(-2px)}
-      @media(max-width:760px){.featured-jhula-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.featured-jhula-heading p{font-size:13px}.featured-jhula-section{padding:48px 16px}}
-      @media(max-width:360px){.featured-jhula-grid{gap:9px}}
-    `;
-    document.head.appendChild(style);
-    document.getElementById('featured-jhula-view-all')?.addEventListener('click', () => {
-      const swingFilter = document.querySelector('.filter[data-filter="swing"]');
-      if (swingFilter) swingFilter.click();
-      productsSection.scrollIntoView({behavior:'smooth', block:'start'});
-    });
-    return section;
+    productsSection.parentNode.insertBefore(wrapper, productsSection);
+
+    if (!document.getElementById('dh-home-products-styles')) {
+      const style = document.createElement('style');
+      style.id = 'dh-home-products-styles';
+      style.textContent = `
+        #homepage-product-sections{background:#fffdf6}
+        .dh-home-products{padding:clamp(42px,5vw,68px) clamp(16px,5vw,6%);background:linear-gradient(180deg,#fffdf6 0%,#f4f6ef 100%)}
+        .dh-home-products:nth-child(even){background:#fff}
+        .dh-home-products-heading{max-width:760px;margin:0 auto 26px;text-align:center}
+        .dh-home-products-heading h2{margin:9px 0;color:var(--dh-teal,var(--teal,#064A45));font-size:clamp(26px,3vw,38px);line-height:1.25}
+        .dh-home-products-heading h2 em{color:#a77e39;font-style:normal}
+        .dh-home-products-heading p{margin:0;color:#75817b;font-size:14px;line-height:1.7}
+        .dh-home-products-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(12px,2vw,22px);max-width:1240px;margin:0 auto}
+        .dh-home-products-grid .product-card{min-width:0}
+        @media(max-width:760px){.dh-home-products{padding:42px 16px}.dh-home-products-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.dh-home-products-heading p{font-size:13px}}
+        @media(max-width:360px){.dh-home-products-grid{gap:9px}}
+      `;
+      document.head.appendChild(style);
+    }
+    return wrapper;
   }
 
-  function renderFeaturedJhulas(items) {
-    const section = ensureFeaturedJhulaSection();
-    const grid = document.getElementById('featured-jhula-grid');
-    if (!section || !grid || !Array.isArray(items)) return;
-    const swings = items.filter(item => String(item.category || '').trim() === 'Jhula Collection');
-    if (!swings.length) {
-      section.hidden = true;
-      return;
-    }
-    section.hidden = false;
-    const ordered = [...swings].sort((a,b) => {
-      const af = String(a.featuredProduct || '').toLowerCase() === 'yes' ? 1 : 0;
-      const bf = String(b.featuredProduct || '').toLowerCase() === 'yes' ? 1 : 0;
-      if (af !== bf) return bf - af;
-      const ao = Number(a.displayOrder), bo = Number(b.displayOrder);
-      if (Number.isFinite(ao) && Number.isFinite(bo) && ao !== bo) return ao - bo;
-      return 0;
-    });
-    grid.replaceChildren(...ordered.slice(0,4).map(makeProductCard));
-    trackGA4('view_item_list', {
-      item_list_id: 'featured_jhula_collection',
-      item_list_name: 'Featured Jhula Collection',
-      items: ordered.slice(0,4).map((item, index) => {
-        const product = {
-          productId: item.productId,
-          name: String(item.nameGujarati || item.nameEnglish || 'હસ્તકલા પ્રોડક્ટ').trim(),
-          category: categoryForWebsite(item.category),
-          ...(pricingById.get(String(item.productId || '').trim()) || {})
-        };
-        return {...analyticsItem(product), index};
-      })
+  const isYes = value => String(value || '').trim().toLowerCase() === 'yes';
+  const homepageOrder = item => {
+    const value = Number(item.homepageDisplayOrder);
+    return Number.isFinite(value) && value > 0 ? value : 999;
+  };
+  const sortHomepageItems = items => [...items].sort((a, b) =>
+    homepageOrder(a) - homepageOrder(b) ||
+    (Number(a.displayOrder) || 999) - (Number(b.displayOrder) || 999)
+  );
+
+  function renderHomepageProductSections(items) {
+    const wrapper = ensureHomepageProductSections();
+    if (!wrapper || !Array.isArray(items)) return;
+
+    const eligible = items.filter(item => isYes(item.showOnHomepage));
+    const sections = [
+      {section:'dh-home-picks', grid:'dh-home-picks-grid', items:sortHomepageItems(eligible).slice(0,8)},
+      {section:'dh-home-featured', grid:'dh-home-featured-grid', items:sortHomepageItems(eligible.filter(item => isYes(item.featuredProduct))).slice(0,4)},
+      {section:'dh-home-new', grid:'dh-home-new-grid', items:sortHomepageItems(eligible.filter(item => isYes(item.newArrival))).slice(0,4)},
+      {section:'dh-home-best', grid:'dh-home-best-grid', items:sortHomepageItems(eligible.filter(item => isYes(item.bestSeller))).slice(0,4)}
+    ];
+
+    sections.forEach(config => {
+      const section = document.getElementById(config.section);
+      const grid = document.getElementById(config.grid);
+      if (!section || !grid) return;
+      section.hidden = config.items.length === 0;
+      grid.replaceChildren(...config.items.map(makeProductCard));
     });
   }
 
   function renderWebsiteProducts(items) {
     if (!productGrid || !Array.isArray(items) || !items.length) return false;
-    // Apps Script already filters websiteProducts to rows with Website Status = Published.
-    // The API payload does not need to repeat websiteStatus on each product object.
+    // All Published products remain available in the All Products catalogue,
+    // regardless of the homepage selection flags.
     const published = items;
     published.forEach(item => websiteProductsById.set(String(item.productId), item));
     productGrid.replaceChildren(...published.map(makeProductCard));
@@ -238,7 +255,8 @@ const parsePrice = value => Number(String(value ?? '').replace(/[₹,\s]/g, ''))
         return {...analyticsItem(product), index};
       })
     });
-    renderFeaturedJhulas(published);
+
+    renderHomepageProductSections(published);
     productCards = [...productGrid.querySelectorAll('.product-card')];
     const activeFilter = document.querySelector('.filter.active')?.dataset.filter || 'all';
     let visible = 0;
