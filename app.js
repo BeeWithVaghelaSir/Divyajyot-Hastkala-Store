@@ -136,108 +136,144 @@ const parsePrice = value => Number(String(value ?? '').replace(/[₹,\s]/g, ''))
     return card;
   };
   // Homepage Product Display Management V2.
-  // Product Master Q (showOnHomepage) is the master switch.
-  // N (featuredProduct), R (newArrival), and S (bestSeller) select curated sections.
+  // Product Master controls:
+  // Q Show on Homepage; N Featured Product; R New Arrival; S Best Seller;
+  // T Homepage Display Order. Only Published products arrive from the API.
   function ensureHomepageProductSections() {
-    let wrapper = document.getElementById('homepage-product-sections');
-    if (wrapper) return wrapper;
     const productsSection = document.getElementById('products');
     if (!productsSection) return null;
+    let wrapper = document.getElementById('homepage-product-sections');
+    if (wrapper) return wrapper;
 
     wrapper = document.createElement('div');
     wrapper.id = 'homepage-product-sections';
+    wrapper.className = 'homepage-product-sections';
     wrapper.innerHTML = `
-      <section class="dh-home-products" id="dh-home-picks" hidden>
-        <div class="dh-home-products-heading">
+      <section class="homepage-product-section" id="homepage-picks" hidden>
+        <div class="homepage-product-heading">
           <span class="eyebrow">CURATED FOR YOU</span>
           <h2>અમારી ખાસ <em>પસંદગી</em></h2>
           <p>તમારા માટે પસંદ કરેલી ખાસ હસ્તકલા ડિઝાઇન્સ.</p>
         </div>
-        <div class="dh-home-products-grid" id="dh-home-picks-grid"></div>
+        <div class="homepage-product-grid" id="homepage-picks-grid"></div>
+        <div class="homepage-product-actions"><a class="homepage-product-view-all" href="#products">બધા પ્રોડક્ટ્સ જુઓ →</a></div>
       </section>
-      <section class="dh-home-products" id="dh-home-featured" hidden>
-        <div class="dh-home-products-heading">
+      <section class="homepage-product-section" id="homepage-featured" hidden>
+        <div class="homepage-product-heading">
           <span class="eyebrow">FEATURED COLLECTION</span>
-          <h2>ખાસ <em>Featured</em> ડિઝાઇન્સ</h2>
-          <p>Divyajyot Hastkala ની પસંદગીની ડિઝાઇન્સ.</p>
+          <h2>ખાસ <em>Featured Products</em></h2>
         </div>
-        <div class="dh-home-products-grid" id="dh-home-featured-grid"></div>
+        <div class="homepage-product-grid" id="homepage-featured-grid"></div>
+        <div class="homepage-product-actions"><a class="homepage-product-view-all" href="#products">બધા પ્રોડક્ટ્સ જુઓ →</a></div>
       </section>
-      <section class="dh-home-products" id="dh-home-new" hidden>
-        <div class="dh-home-products-heading">
+      <section class="homepage-product-section" id="homepage-new-arrivals" hidden>
+        <div class="homepage-product-heading">
           <span class="eyebrow">JUST ARRIVED</span>
           <h2>નવી <em>આવક</em></h2>
-          <p>અમારી નવીનતમ હસ્તકલા ડિઝાઇન્સ.</p>
         </div>
-        <div class="dh-home-products-grid" id="dh-home-new-grid"></div>
+        <div class="homepage-product-grid" id="homepage-new-arrivals-grid"></div>
+        <div class="homepage-product-actions"><a class="homepage-product-view-all" href="#products">બધા પ્રોડક્ટ્સ જુઓ →</a></div>
       </section>
-      <section class="dh-home-products" id="dh-home-best" hidden>
-        <div class="dh-home-products-heading">
+      <section class="homepage-product-section" id="homepage-best-sellers" hidden>
+        <div class="homepage-product-heading">
           <span class="eyebrow">CUSTOMER FAVOURITES</span>
-          <h2>લોકપ્રિય <em>Best Sellers</em></h2>
-          <p>ગ્રાહકોની પસંદગીની હસ્તકલા ડિઝાઇન્સ.</p>
+          <h2>સૌથી વધુ પસંદગીના <em>Best Sellers</em></h2>
         </div>
-        <div class="dh-home-products-grid" id="dh-home-best-grid"></div>
+        <div class="homepage-product-grid" id="homepage-best-sellers-grid"></div>
+        <div class="homepage-product-actions"><a class="homepage-product-view-all" href="#products">બધા પ્રોડક્ટ્સ જુઓ →</a></div>
       </section>`;
-
     productsSection.parentNode.insertBefore(wrapper, productsSection);
 
-    if (!document.getElementById('dh-home-products-styles')) {
+    if (!document.getElementById('homepage-product-management-styles')) {
       const style = document.createElement('style');
-      style.id = 'dh-home-products-styles';
+      style.id = 'homepage-product-management-styles';
       style.textContent = `
-        #homepage-product-sections{background:#fffdf6}
-        .dh-home-products{padding:clamp(42px,5vw,68px) clamp(16px,5vw,6%);background:linear-gradient(180deg,#fffdf6 0%,#f4f6ef 100%)}
-        .dh-home-products:nth-child(even){background:#fff}
-        .dh-home-products-heading{max-width:760px;margin:0 auto 26px;text-align:center}
-        .dh-home-products-heading h2{margin:9px 0;color:var(--dh-teal,var(--teal,#064A45));font-size:clamp(26px,3vw,38px);line-height:1.25}
-        .dh-home-products-heading h2 em{color:#a77e39;font-style:normal}
-        .dh-home-products-heading p{margin:0;color:#75817b;font-size:14px;line-height:1.7}
-        .dh-home-products-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(12px,2vw,22px);max-width:1240px;margin:0 auto}
-        .dh-home-products-grid .product-card{min-width:0}
-        @media(max-width:760px){.dh-home-products{padding:42px 16px}.dh-home-products-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.dh-home-products-heading p{font-size:13px}}
-        @media(max-width:360px){.dh-home-products-grid{gap:9px}}
+        .homepage-product-section{padding:clamp(42px,5vw,70px) clamp(16px,5vw,6%);background:linear-gradient(180deg,#fffdf7 0%,#f3f6ef 100%)}
+        .homepage-product-section:nth-child(even){background:#fff}
+        .homepage-product-heading{max-width:760px;margin:0 auto 26px;text-align:center}
+        .homepage-product-heading h2{margin:9px 0;color:var(--dh-teal,var(--teal,#064A45));font-size:clamp(26px,3vw,39px);line-height:1.25}
+        .homepage-product-heading h2 em{color:#a77e39;font-style:normal}
+        .homepage-product-heading p{margin:0;color:#75817b;font-size:15px;line-height:1.7}
+        .homepage-product-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(12px,2vw,24px);max-width:1240px;margin:0 auto}
+        .homepage-product-grid .product-card{min-width:0}
+        .homepage-product-actions{display:flex;justify-content:center;margin-top:24px}
+        .homepage-product-view-all{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 22px;border:1px solid #064A45;border-radius:999px;background:#064A45;color:#fff;text-decoration:none;font:600 14px 'Hind Vadodara',sans-serif}
+        @media(max-width:760px){.homepage-product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.homepage-product-section{padding:42px 16px}.homepage-product-heading p{font-size:13px}}
       `;
       document.head.appendChild(style);
     }
     return wrapper;
   }
 
-  const isYes = value => String(value || '').trim().toLowerCase() === 'yes';
-  const homepageOrder = item => {
-    const value = Number(item.homepageDisplayOrder);
-    return Number.isFinite(value) && value > 0 ? value : 999;
-  };
-  const sortHomepageItems = items => [...items].sort((a, b) =>
-    homepageOrder(a) - homepageOrder(b) ||
-    (Number(a.displayOrder) || 999) - (Number(b.displayOrder) || 999)
-  );
+  function renderHomepageProductSection(sectionId, gridId, items, limit) {
+    const section = document.getElementById(sectionId);
+    const grid = document.getElementById(gridId);
+    if (!section || !grid) return [];
+    const selected = items.slice(0, limit);
+    section.hidden = selected.length === 0;
+    grid.replaceChildren(...selected.map(makeProductCard));
+    return selected;
+  }
 
-  function renderHomepageProductSections(items) {
-    const wrapper = ensureHomepageProductSections();
-    if (!wrapper || !Array.isArray(items)) return;
+  function homepageSort(items) {
+    return [...items].sort((a, b) => {
+      const ao = Number(a.homepageDisplayOrder);
+      const bo = Number(b.homepageDisplayOrder);
+      const aOrder = Number.isFinite(ao) && ao > 0 ? ao : 999;
+      const bOrder = Number.isFinite(bo) && bo > 0 ? bo : 999;
+      if (aOrder !== bOrder) return aOrder - bOrder;
+      return (Number(a.displayOrder) || 999) - (Number(b.displayOrder) || 999);
+    });
+  }
 
-    const eligible = items.filter(item => isYes(item.showOnHomepage));
-    const sections = [
-      {section:'dh-home-picks', grid:'dh-home-picks-grid', items:sortHomepageItems(eligible).slice(0,8)},
-      {section:'dh-home-featured', grid:'dh-home-featured-grid', items:sortHomepageItems(eligible.filter(item => isYes(item.featuredProduct))).slice(0,4)},
-      {section:'dh-home-new', grid:'dh-home-new-grid', items:sortHomepageItems(eligible.filter(item => isYes(item.newArrival))).slice(0,4)},
-      {section:'dh-home-best', grid:'dh-home-best-grid', items:sortHomepageItems(eligible.filter(item => isYes(item.bestSeller))).slice(0,4)}
-    ];
+  function renderHomepageProducts(items) {
+    ensureHomepageProductSections();
+    const eligible = items.filter(item =>
+      String(item.showOnHomepage || '').trim().toLowerCase() === 'yes'
+    );
+    const picks = renderHomepageProductSection(
+      'homepage-picks', 'homepage-picks-grid', homepageSort(eligible), 8
+    );
+    const featured = renderHomepageProductSection(
+      'homepage-featured', 'homepage-featured-grid',
+      homepageSort(eligible.filter(item => String(item.featuredProduct || '').trim().toLowerCase() === 'yes')), 4
+    );
+    const arrivals = renderHomepageProductSection(
+      'homepage-new-arrivals', 'homepage-new-arrivals-grid',
+      homepageSort(eligible.filter(item => String(item.newArrival || '').trim().toLowerCase() === 'yes')), 4
+    );
+    const bestSellers = renderHomepageProductSection(
+      'homepage-best-sellers', 'homepage-best-sellers-grid',
+      homepageSort(eligible.filter(item => String(item.bestSeller || '').trim().toLowerCase() === 'yes')), 4
+    );
 
-    sections.forEach(config => {
-      const section = document.getElementById(config.section);
-      const grid = document.getElementById(config.grid);
-      if (!section || !grid) return;
-      section.hidden = config.items.length === 0;
-      grid.replaceChildren(...config.items.map(makeProductCard));
+    [
+      ['homepage_picks', 'Homepage Picks', picks],
+      ['homepage_featured', 'Featured Products', featured],
+      ['homepage_new_arrivals', 'New Arrivals', arrivals],
+      ['homepage_best_sellers', 'Best Sellers', bestSellers]
+    ].forEach(([listId, listName, selected]) => {
+      if (!selected.length) return;
+      trackGA4('view_item_list', {
+        item_list_id: listId,
+        item_list_name: listName,
+        items: selected.map((item, index) => {
+          const productId = String(item.productId || '').trim();
+          const product = {
+            productId,
+            name: String(item.nameGujarati || item.nameEnglish || 'હસ્તકલા પ્રોડક્ટ').trim(),
+            category: categoryForWebsite(item.category),
+            ...(pricingById.get(productId) || {})
+          };
+          return {...analyticsItem(product), index};
+        })
+      });
     });
   }
 
   function renderWebsiteProducts(items) {
-    if (!productGrid || !Array.isArray(items) || !items.length) return false;
-    // All Published products remain available in the All Products catalogue,
-    // regardless of the homepage selection flags.
+    if (!productGrid || !Array.isArray(items)) return false;
+    // Apps Script returns every Published product for the separate All Products catalogue.
     const published = items;
     published.forEach(item => websiteProductsById.set(String(item.productId), item));
     productGrid.replaceChildren(...published.map(makeProductCard));
@@ -255,8 +291,7 @@ const parsePrice = value => Number(String(value ?? '').replace(/[₹,\s]/g, ''))
         return {...analyticsItem(product), index};
       })
     });
-
-    renderHomepageProductSections(published);
+    renderHomepageProducts(published);
     productCards = [...productGrid.querySelectorAll('.product-card')];
     const activeFilter = document.querySelector('.filter.active')?.dataset.filter || 'all';
     let visible = 0;
@@ -348,6 +383,13 @@ originalPrice: parsePrice(item.originalPrice),
     document.head.appendChild(script);
   }
   document.querySelectorAll('img').forEach(image => image.addEventListener('error', () => image.closest('.product-image, .hero-art, .about-photo-frame, .detail-photo')?.classList.add('image-missing'), {once:true}));
+
+  // The complete catalogue stays off the homepage until the visitor chooses Products.
+  const allProductsSection = document.getElementById('products');
+  document.addEventListener('click', event => {
+    const productsLink = event.target.closest && event.target.closest('a[href="#products"]');
+    if (productsLink && allProductsSection) allProductsSection.hidden = false;
+  }, true);
 
   filterButtons.forEach(button => button.addEventListener('click', () => {
     const category = button.dataset.filter || 'all';
