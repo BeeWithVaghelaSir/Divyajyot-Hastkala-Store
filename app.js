@@ -884,9 +884,21 @@ myOrdersForm?.addEventListener('submit', async (event) => {
 
     details.append(heading, info);
 
-    // Existing orders can be paid from this page. The payment overlay checks
-    // the live server amount/status before showing the UPI and proof form.
-    if (order.paymentStatus !== 'Verified') {
+    // Cancelled orders must never expose a payment action, even when the
+    // payment record is still Pending. The server remains the source of truth.
+    const normalizedOrderStatus = String(order.orderStatus || '').trim().toLowerCase();
+    const isCancelledOrder = ['cancelled', 'canceled'].includes(normalizedOrderStatus);
+
+    if (isCancelledOrder) {
+      const cancelledNotice = document.createElement('p');
+      cancelledNotice.className = 'my-order-cancelled-notice';
+      cancelledNotice.textContent = 'આ Order Cancelled છે. આ ઓર્ડર માટે Payment કરવાની જરૂર નથી. વધુ માહિતી માટે Divyajyot Hastkala નો સંપર્ક કરો.';
+      details.append(cancelledNotice);
+    }
+
+    // Active orders can be paid from this page. Cancelled orders are excluded
+    // even if their payment status is still Pending or Rejected.
+    if (!isCancelledOrder && order.paymentStatus !== 'Verified') {
       const payButton = document.createElement('button');
       payButton.type = 'button';
       payButton.className = 'btn primary my-order-pay-button';
