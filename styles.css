@@ -1642,3 +1642,29 @@ section[id], main[id] { scroll-margin-top: 100px; }
 .achievement-gallery-photo,.achievement-video-wrap{min-width:0;width:100%;}
 .achievement-video-wrap video{display:block;width:100%;max-width:100%;height:auto;max-height:560px;object-fit:contain;background:#022f2c}
 @media(max-width:760px){.achievement-feature-grid,.achievement-gallery{grid-template-columns:minmax(0,1fr)}.achievement-card{max-width:620px;margin-inline:auto}.achievement-image-link{height:clamp(230px,70vw,380px)}.achievement-gallery-photo{height:clamp(220px,65vw,360px)}}
+
+
+/* Footer visual restoration V3 — restore approved deep teal + gold footer */
+.site-footer{
+  display:grid;
+  grid-template-columns:1.25fr .72fr .95fr 1.08fr;
+  gap:30px;
+  padding:42px 6% 22px;
+  color:#f5f3e9;
+  background:linear-gradient(135deg,#064A45 0%,#043B37 100%);
+  border-top:3px solid #C7A15A;
+}
+.site-footer .footer-brand b{color:#fff}
+.site-footer .footer-brand small{color:#e1d5b9}
+.site-footer .footer-main>p{color:#d5e2dc}
+.site-footer .footer-links>b,.site-footer .footer-contact>b,.site-footer .footer-policy>b{color:#e4c47f}
+.site-footer .footer-links a,.site-footer .footer-contact a,.site-footer .footer-policy a{color:#f0f3ed}
+.site-footer .footer-links a:hover,.site-footer .footer-contact a:hover,.site-footer .footer-policy a:hover{color:#e4c47f}
+.site-footer .footer-contact span{color:#c8d7d0}
+.site-footer .footer-bottom{border-top:1px solid rgba(255,255,255,.2)}
+.site-footer .footer-bottom p{color:#d5e2dc}
+.site-footer .footer-bottom a{color:#e4c47f}
+.site-footer .footer-policy{display:flex;flex-direction:column;align-items:flex-start;gap:9px;font-size:13px}
+.site-footer .footer-policy>b{font-size:14px;margin-bottom:5px}
+@media(max-width:820px){.site-footer{grid-template-columns:1fr 1fr;gap:26px 22px}.site-footer .footer-main{grid-column:1/-1}}
+@media(max-width:560px){.site-footer{grid-template-columns:1fr;gap:22px;padding:30px 20px 20px}.site-footer .footer-main{grid-column:auto}.site-footer .footer-bottom{grid-column:auto;align-items:flex-start;flex-direction:column;gap:9px}}
