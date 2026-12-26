@@ -839,6 +839,18 @@ if(status.paymentStatus==='Rejected'){
   });
   populateReviewProducts();loadApprovedReviews();
 
+  document.querySelectorAll('[data-quick-filter]').forEach(categoryLink => {
+    categoryLink.addEventListener('click', () => {
+      const category = categoryLink.dataset.quickFilter || 'all';
+      const matchingFilter = filterButtons.find(button => button.dataset.filter === category);
+      if (matchingFilter) matchingFilter.click();
+      else {
+        const allFilter = filterButtons.find(button => button.dataset.filter === 'all');
+        if (allFilter) allFilter.click();
+      }
+    });
+  });
+
   const closeMenu=()=>{if(!menuButton||!nav)return;nav.classList.remove('is-open');menuButton.setAttribute('aria-expanded','false');menuButton.setAttribute('aria-label','મેનૂ ખોલો');};
   if(menuButton&&nav){menuButton.addEventListener('click',()=>{const opening=!nav.classList.contains('is-open');nav.classList.toggle('is-open',opening);menuButton.setAttribute('aria-expanded',String(opening));menuButton.setAttribute('aria-label',opening?'મેનૂ બંધ કરો':'મેનૂ ખોલો');});nav.querySelectorAll('a').forEach(link=>link.addEventListener('click',closeMenu));document.addEventListener('click',event=>{if(!event.target.closest('.topbar'))closeMenu();});document.addEventListener('keydown',event=>{if(event.key==='Escape')closeMenu();});window.addEventListener('resize',()=>{if(window.innerWidth>820)closeMenu();});}
   renderCart();
