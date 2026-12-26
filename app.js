@@ -571,7 +571,8 @@ function renderCart() {
       <img src="${escapeAttr(item.image)}" alt="${escapeAttr(item.name)}">
       <div>
         <h3>${escapeHtml(item.name)}</h3>
-        <small>${escapeHtml(priceLabel(item))}${item.customization ? `<br>${escapeHtml(item.customization)}` : ''}</small>
+        <small>${escapeHtml(priceLabel(item))}${item.customization ? `<br>તમારી પસંદગી: ${escapeHtml(item.customization)}` : ''}</small>
+        ${activePrice(item) ? `<div class="cart-line-total">જથ્થા મુજબ: ₹${formatPrice(parsePrice(item.sellingPrice) * item.quantity)}</div>` : ''}
         <div class="cart-row-actions">
           <button type="button" data-cart-action="minus" data-index="${index}">−</button>
           <b>${item.quantity}</b>
@@ -582,9 +583,10 @@ function renderCart() {
     </article>
   `).join('') + `
     <div class="cart-total">
-      <strong>કુલ રકમ</strong>
+      <strong>પ્રોડક્ટ સબટોટલ</strong>
       <strong>${allPricesAvailable ? `₹${formatPrice(grandTotal)}` : 'કિંમત WhatsApp પર કન્ફર્મ થશે'}</strong>
     </div>
+    <p class="cart-delivery-note">Delivery Charge અંતિમ સરનામા અને પિનકોડ મુજબ Admin દ્વારા કન્ફર્મ થશે. અંતિમ કુલ રકમ કન્ફર્મ થયા પહેલાં Payment ન કરો.</p>
   `;
 }
 
@@ -607,6 +609,8 @@ function renderCart() {
   let currentPaymentCustomer = null;
   let currentPaymentData = null;
   let checkoutBusy = false;
+  let purchaseTrackedForCurrentOrder = false;
+  let currentPaymentItems = [];
 
   function jsonpRequest(params, timeoutMs=12000) {
     return new Promise((resolve,reject)=>{
@@ -642,6 +646,10 @@ if(status.paymentStatus==='Rejected'){
     if(paymentAmountBox) paymentAmountBox.hidden=false;
     if(paymentProofForm) paymentProofForm.hidden=false;
       }else if(status.paymentStatus==='Verified'){
+        if(!purchaseTrackedForCurrentOrder){
+          trackGA4('purchase',{transaction_id:currentPaymentOrder,currency:'INR',value:Number(status.totalAmount)||0,shipping:Number(status.deliveryCharge)||0,items:cart.map(item=>analyticsItem(item,item.quantity))});
+          purchaseTrackedForCurrentOrder=true;
+        }
         if(paymentStatusText)paymentStatusText.textContent='તમારું Payment Admin દ્વારા Verified થયું છે. આભાર!';
         if(paymentAmountBox)paymentAmountBox.hidden=true;
         if(paymentProofForm)paymentProofForm.hidden=true;
@@ -680,20 +688,26 @@ if(status.paymentStatus==='Rejected'){
     const allPricesAvailable=cart.every(item=>activePrice(item));
     const indicativeSubtotal=allPricesAvailable?cart.reduce((sum,item)=>sum+Number(item.sellingPrice)*item.quantity,0):0;
     const orderData={orderId,customerName:customer.name,customerPhone:customer.phone,address:customer.address,city:customer.city,pincode:customer.pincode,indicativeSubtotal,products:cart.map(item=>({productId:item.productId||item.id,name:item.name,quantity:item.quantity,customization:String(item.customization||'').trim()}))};
-    checkoutBusy=true;if(submitButton){submitButton.disabled=true;submitButton.textContent='ઓર્ડર સેવ થઈ રહ્યો છે...';}
+    checkoutBusy=true;
+    // Open a blank tab during the direct user gesture so the later WhatsApp redirect is not blocked.
+    const whatsappTab = window.open('about:blank', '_blank');
+    if(submitButton){submitButton.disabled=true;submitButton.textContent='ઓર્ડર સેવ થઈ રહ્યો છે...';}
     try{
       // Apps Script POST is opaque in browsers; confirm the saved Payments row through JSONP before showing the order state.
       await fetch(ORDER_SHEET_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(orderData)});
       await waitForOrderSaved(orderId,customer.phone);
-      currentPaymentOrder=orderId;currentPaymentCustomer=customer;
+      currentPaymentOrder=orderId;currentPaymentCustomer=customer;currentPaymentItems=cart.map(item=>({...item}));purchaseTrackedForCurrentOrder=false;
       if(paymentOrderRef)paymentOrderRef.textContent=orderId;
       const subtotalText=allPricesAvailable?`વેબસાઇટ મુજબ પ્રોડક્ટ સબટોટલ: ₹${formatPrice(indicativeSubtotal)} (ડિલિવરી ચાર્જ બાકી)`:'પ્રોડક્ટની કિંમત Admin દ્વારા કન્ફર્મ કરવાની બાકી';
       const message=`નમસ્તે Divyajyot Hastkala, મારો ઓર્ડર સફળતાપૂર્વક નોંધાયો છે.\n\nઓર્ડર રેફરન્સ: ${orderId}\nગ્રાહક: ${customer.name}\nમોબાઇલ: ${customer.phone}\nસરનામું: ${customer.address}, ${customer.city} - ${customer.pincode}\n\nપ્રોડક્ટ્સ:\n${lines}\n\n${subtotalText}\n\nકૃપા કરીને ઉપલબ્ધતા, અંતિમ કિંમત અને Delivery Charge કન્ફર્મ કરશો. Admin દ્વારા અંતિમ રકમ જણાવ્યા પછી જ UPI Payment કરીશ.`;
-      whatsapp(message);
+      trackGA4('order_registered',{currency:'INR',...(indicativeSubtotal>0?{value:indicativeSubtotal}:{}),transaction_id:orderId,items:cart.map(item=>analyticsItem(item,item.quantity))});
+      const whatsappUrl=`https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
+      if(whatsappTab && !whatsappTab.closed){whatsappTab.location.href=whatsappUrl;trackGA4('whatsapp_order_opened',{order_id:orderId});}
+      else { alert('ઓર્ડર નોંધાઈ ગયો છે. WhatsApp ખોલવા માટે OK દબાવો.'); window.location.href=whatsappUrl; }
       showPaymentInstructions(orderId,customer);
       cart=[];saveCart();closeCart();
       await refreshPaymentStatus();
-    }catch(err){alert(err.message||'ઓર્ડર સેવ કરવામાં સમસ્યા આવી. કૃપા કરીને WhatsApp પર સંપર્ક કરો.');}
+    }catch(err){if(whatsappTab && !whatsappTab.closed)whatsappTab.close();alert(err.message||'ઓર્ડર સેવ કરવામાં સમસ્યા આવી. કૃપા કરીને WhatsApp પર સંપર્ક કરો.');}
     finally{checkoutBusy=false;if(submitButton){submitButton.disabled=cart.length===0;submitButton.textContent='WhatsApp પર ઓર્ડર મોકલો ↗';}}
   });
   function showPaymentInstructions(orderId,customer){currentPaymentOrder=orderId;currentPaymentCustomer=customer;if(paymentOrderRef)paymentOrderRef.textContent=orderId;if(paymentOverlay){paymentOverlay.hidden=false;document.body.classList.add('payment-open');}}

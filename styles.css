@@ -1504,3 +1504,14 @@ section[id], main[id] { scroll-margin-top: 100px; }
 .kariyavar-add-btn{display:block;width:100%;min-height:54px;border:0;border-radius:10px;background:linear-gradient(110deg,#064a45,#0c6259);color:#fff;font-size:16px;font-weight:800;cursor:pointer;box-shadow:0 8px 20px rgba(6,74,69,.2)}
 .kariyavar-add-btn:hover{filter:brightness(1.08)}.kariyavar-footnote{text-align:center;font-size:12px;color:#748078;margin:12px 0 0}
 @media(max-width:600px){.kariyavar-section{padding-inline:14px}.kariyavar-items{grid-template-columns:1fr}.kariyavar-items li{padding:12px}.kariyavar-combo-card{border-radius:16px}}
+
+
+/* Checkout Improvement V2 — line totals, customization clarity and delivery transparency */
+.cart-line-total{margin:7px 0 2px;color:var(--dh-teal,var(--teal,#064A45));font-size:13px;font-weight:700}
+.cart-delivery-note{margin:12px 0 0;padding:11px 13px;border:1px solid rgba(214,166,46,.38);border-radius:12px;background:#fffaf0;color:#75613e;font-size:12px;line-height:1.65}
+.checkout-intro{padding:11px 13px;border-left:3px solid var(--gold,#D6A62E);border-radius:8px;background:#fffaf0;color:#6f6758;font-size:13px;line-height:1.7}
+.cart-row small{overflow-wrap:anywhere;line-height:1.6}
+@media(max-width:560px){
+  .cart-line-total{font-size:12px}
+  .cart-delivery-note{font-size:11px;padding:10px}
+}
