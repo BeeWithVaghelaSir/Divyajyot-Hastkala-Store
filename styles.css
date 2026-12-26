@@ -1571,3 +1571,32 @@ section[id], main[id] { scroll-margin-top: 100px; }
   .category-circle-item{flex-basis:100px;font-size:12px;gap:8px}
   .category-circle-item .style-icon{width:94px;height:94px;padding:4px}
 }
+
+
+/* Frequently Asked Questions — premium accessible accordion */
+.faq-section{padding:clamp(48px,6vw,78px) 20px;background:#fff;scroll-margin-top:100px}
+.faq-inner{max-width:1080px;margin:0 auto}
+.faq-heading{text-align:center;margin:0 auto 30px;max-width:760px}
+.faq-heading .eyebrow{color:#a77e39}
+.faq-heading h2{margin:9px 0 10px;color:#173B38;font-family:'Playfair Display',serif;font-size:clamp(28px,3.4vw,40px);line-height:1.2}
+.faq-heading h2 em{color:#B96F82;font-style:normal}
+.faq-heading p{margin:0;color:#718079;font-size:15px;line-height:1.7}
+.faq-list{display:grid;gap:12px}
+.faq-item{overflow:hidden;border:1px solid #e4ddd5;border-radius:13px;background:#fff;box-shadow:0 4px 14px rgba(23,59,56,.035)}
+.faq-item h3{margin:0}
+.faq-question{width:100%;min-height:66px;padding:16px 20px;display:flex;align-items:center;justify-content:space-between;gap:18px;border:0;background:#fff;color:#173B38;text-align:left;font:600 16px 'Hind Vadodara',sans-serif;cursor:pointer}
+.faq-question:hover{color:#8f5e6d;background:#fffdf9}
+.faq-toggle{width:29px;height:29px;flex:0 0 29px;display:grid;place-items:center;border-radius:9px;background:#064A45;color:#fff;font:700 21px/1 Arial,sans-serif;transition:transform .2s ease,background .2s ease}
+.faq-question[aria-expanded="true"] .faq-toggle{background:#B96F82;transform:rotate(45deg)}
+.faq-answer{padding:0 20px 18px;color:#647A75;font-size:14px;line-height:1.85}
+.faq-answer p{margin:0;border-top:1px solid #f0ebe4;padding-top:14px}
+@media(max-width:600px){
+ .faq-section{padding:42px 14px}
+ .faq-heading{margin-bottom:22px}
+ .faq-heading h2{font-size:28px}
+ .faq-heading p{font-size:13px}
+ .faq-list{gap:9px}
+ .faq-question{min-height:59px;padding:13px 14px;font-size:14px;gap:12px}
+ .faq-toggle{width:27px;height:27px;flex-basis:27px}
+ .faq-answer{padding:0 14px 15px;font-size:13px}
+}

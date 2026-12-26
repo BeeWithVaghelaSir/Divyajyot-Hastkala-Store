@@ -981,6 +981,22 @@ myOrdersForm?.addEventListener('submit', async (event) => {
     myOrdersResult.textContent = error.message || 'Order શોધવામાં સમસ્યા આવી.';
   }
 });
+
+  // FAQ accordion: accessible, one answer open at a time.
+  document.querySelectorAll('.faq-question').forEach(button => {
+    button.addEventListener('click', () => {
+      const willOpen = button.getAttribute('aria-expanded') !== 'true';
+      document.querySelectorAll('.faq-question').forEach(other => {
+        other.setAttribute('aria-expanded', 'false');
+        const panel = document.getElementById(other.getAttribute('aria-controls'));
+        if (panel) panel.hidden = true;
+      });
+      button.setAttribute('aria-expanded', String(willOpen));
+      const answer = document.getElementById(button.getAttribute('aria-controls'));
+      if (answer) answer.hidden = !willOpen;
+    });
+  });
+
  renderCart();
 updateCount(productCards.length); loadProductPricing();
 })();
