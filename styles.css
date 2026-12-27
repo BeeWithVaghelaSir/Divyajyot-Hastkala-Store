@@ -1719,3 +1719,58 @@ section[id], main[id] { scroll-margin-top: 100px; }
   .dh-artisan-support h3{font-size:13px}
   .dh-artisan-support p{font-size:12px}
 }
+
+
+/* DJ Business Connect — premium wholesale enquiry section */
+.djbc-section { background:linear-gradient(145deg,#fffdf5 0%,#f1f7f2 100%); }
+.djbc-heading { max-width:780px; margin:0 auto 34px; text-align:center; }
+.djbc-heading h2 { color:var(--teal); font-size:clamp(32px,3.4vw,46px); margin:12px 0; }
+.djbc-heading h2 em { color:#b8873c; font-style:normal; }
+.djbc-heading p { color:var(--muted); line-height:1.8; font-size:16px; }
+.djbc-layout { display:grid; grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr); gap:28px; max-width:1180px; margin:0 auto; align-items:start; }
+.djbc-intro { position:sticky; top:110px; padding:34px; border-radius:24px; color:#fff; background:linear-gradient(145deg,#064a45,#0b6259); box-shadow:0 18px 42px rgba(6,74,69,.13); }
+.djbc-mark { color:#e7c77e; font-size:34px; }
+.djbc-intro h3 { color:#fffdf5; font-size:26px; line-height:1.35; margin:12px 0; }
+.djbc-intro p { color:#e1eee8; font-size:15px; line-height:1.8; }
+.djbc-intro ul { margin:22px 0; padding-left:20px; color:#fffdf5; line-height:2; font-size:14px; }
+.djbc-intro small { display:block; padding-top:17px; border-top:1px solid rgba(231,199,126,.35); color:#f1dfb7; line-height:1.7; }
+.djbc-form { padding:30px; border:1px solid #e8d8c2; border-radius:24px; background:#fff; box-shadow:0 16px 42px rgba(23,59,56,.07); }
+.djbc-form-heading { margin-bottom:22px; }
+.djbc-form-heading h3 { color:var(--teal); font-size:25px; margin:8px 0 0; }
+.djbc-product-picker { padding:18px; border:1px solid #eadfcf; border-radius:16px; background:#fffdf8; margin-bottom:22px; }
+.djbc-product-picker > label,.djbc-fields label,.djbc-message-label { display:flex; flex-direction:column; gap:7px; color:var(--teal); font-size:13px; font-weight:700; }
+.djbc-picker-row { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:9px; margin-top:8px; }
+.djbc-picker-row select,.djbc-fields input,.djbc-fields select,.djbc-message-label textarea,.djbc-item-fields input { width:100%; min-width:0; border:1px solid #dfd8cb; border-radius:10px; padding:11px 12px; color:var(--ink); background:#fff; font:400 14px 'Hind Vadodara',sans-serif; }
+.djbc-add-btn { border:0; border-radius:10px; padding:10px 17px; background:#e9f2ec; color:var(--teal); font:700 13px 'Hind Vadodara',sans-serif; cursor:pointer; }
+.djbc-help { color:var(--muted); font-size:12px; margin:9px 0 0; }
+.djbc-selected-items { display:grid; gap:10px; margin-top:14px; }
+.djbc-empty { margin:0; padding:13px; border:1px dashed #d9cbb8; border-radius:10px; color:var(--muted); font-size:13px; text-align:center; }
+.djbc-item-card { padding:14px; border:1px solid #e9dfd2; border-radius:13px; background:#fff; }
+.djbc-item-top { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; color:var(--teal); font-size:14px; }
+.djbc-remove-item { border:0; background:transparent; color:#a34e5d; font:600 12px 'Hind Vadodara',sans-serif; cursor:pointer; }
+.djbc-item-fields { display:grid; grid-template-columns:.55fr 1fr 1.2fr; gap:10px; margin-top:12px; }
+.djbc-item-fields label { display:flex; flex-direction:column; gap:5px; color:var(--muted); font-size:11px; font-weight:600; }
+.djbc-item-fields input { padding:9px; font-size:12px; }
+.djbc-fields { display:grid; grid-template-columns:1fr 1fr; gap:15px; }
+.djbc-fields input,.djbc-fields select { margin-top:1px; }
+.djbc-message-label { margin-top:16px; }
+.djbc-message-label textarea { resize:vertical; }
+.djbc-form-message { min-height:22px; margin:14px 0 8px; color:var(--teal); font-size:13px; line-height:1.6; }
+.djbc-submit { width:100%; border:0; border-radius:12px; padding:15px 18px; color:#fff; background:var(--teal); font:700 15px 'Hind Vadodara',sans-serif; cursor:pointer; transition:background .2s,transform .2s; }
+.djbc-submit:hover { background:var(--teal-dark); transform:translateY(-1px); }
+.djbc-submit:disabled { opacity:.65; cursor:wait; transform:none; }
+.djbc-privacy { display:block; margin-top:12px; color:var(--muted); font-size:11px; line-height:1.6; }
+@media(max-width:820px) {
+  .djbc-layout { grid-template-columns:1fr; }
+  .djbc-intro { position:static; }
+}
+@media(max-width:560px) {
+  .djbc-section { padding-left:18px; padding-right:18px; }
+  .djbc-heading p { font-size:14px; }
+  .djbc-intro,.djbc-form { padding:22px 18px; border-radius:18px; }
+  .djbc-intro h3 { font-size:22px; }
+  .djbc-fields { grid-template-columns:1fr; gap:12px; }
+  .djbc-item-fields { grid-template-columns:1fr 1fr; }
+  .djbc-item-fields label:last-child { grid-column:1/-1; }
+  .djbc-picker-row { grid-template-columns:1fr; }
+}

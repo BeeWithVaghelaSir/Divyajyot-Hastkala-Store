@@ -56,10 +56,12 @@ gtag('config', 'G-9WQYBEN4MP');
 <a href="#home">હોમ</a>
 <a href="#products">All Products</a>
 <a href="#kariyavar">Kariyavar Collection</a>
+<a href="#dj-business-connect">DJ Business Connect</a>
 <a href="#my-orders">મારો ઓર્ડર</a>
 <a href="#about">અમારા વિશે</a>
 <a href="#faq">વારંવાર પૂછાતા પ્રશ્નો</a>
 <a href="#contact">સંપર્ક</a>
+<a href="#dj-business-connect">DJ Business Connect</a>
 </nav>
 <a class="nav-cta" href="#products">Shop Now <span>↗</span></a>
 <button aria-controls="cart-panel" aria-label="કાર્ટ ખોલો" class="cart-trigger" type="button">🛍 <span aria-live="polite" class="cart-count">0</span></button></header>
@@ -557,6 +559,69 @@ gtag('config', 'G-9WQYBEN4MP');
 
   <div id="my-orders-result" role="status" aria-live="polite"></div>
 </section>
+
+<section class="section djbc-section" id="dj-business-connect" aria-labelledby="djbc-title">
+  <div class="djbc-heading">
+    <span class="eyebrow">BUSINESS · BULK · PARTNERSHIP</span>
+    <h2 id="djbc-title">DJ <em>Business Connect</em></h2>
+    <p>તમારા બિઝનેસ, દુકાન અથવા રિસેલિંગ માટે અમારી હસ્તકલા પ્રોડક્ટ્સની બલ્ક પૂછપરછ મોકલો.</p>
+  </div>
+  <div class="djbc-layout">
+    <div class="djbc-intro">
+      <span class="djbc-mark" aria-hidden="true">✦</span>
+      <h3>Let's Grow Together with Handmade Craft</h3>
+      <p>તમારી જરૂરિયાત મુજબ પ્રોડક્ટ, જથ્થો, કલર અને કસ્ટમાઇઝેશન પસંદ કરો. અમારી ટીમ તમારી પૂછપરછ મેળવીને આગળની વિગતો માટે સંપર્ક કરશે.</p>
+      <ul>
+        <li>Wholesale & Bulk Enquiries</li>
+        <li>Retailers & Resellers</li>
+        <li>Custom Colour & Design Requests</li>
+      </ul>
+      <small>કિંમત, MOQ અને ઉપલબ્ધતા પૂછપરછ મળ્યા પછી કન્ફર્મ કરવામાં આવશે.</small>
+    </div>
+    <form class="djbc-form" id="djbc-enquiry-form">
+      <div class="djbc-form-heading">
+        <span class="eyebrow">YOUR BUSINESS ENQUIRY</span>
+        <h3>તમારી પૂછપરછ મોકલો</h3>
+      </div>
+      <div class="djbc-product-picker">
+        <label for="djbc-product-select">પ્રોડક્ટ પસંદ કરો</label>
+        <div class="djbc-picker-row">
+          <select id="djbc-product-select">
+            <option value="">પ્રોડક્ટ્સ લોડ થઈ રહ્યા છે...</option>
+          </select>
+          <button class="djbc-add-btn" id="djbc-add-product" type="button">ઉમેરો +</button>
+        </div>
+        <p class="djbc-help" id="djbc-products-status" aria-live="polite">Active પ્રોડક્ટ્સ લોડ થઈ રહ્યા છે.</p>
+        <div class="djbc-selected-items" id="djbc-selected-items" aria-live="polite">
+          <p class="djbc-empty">હજુ કોઈ પ્રોડક્ટ પસંદ કરી નથી.</p>
+        </div>
+      </div>
+      <div class="djbc-fields">
+        <label>તમારું નામ *<input name="customerName" type="text" maxlength="100" autocomplete="name" required></label>
+        <label>બિઝનેસનું નામ<input name="businessName" type="text" maxlength="120" autocomplete="organization"></label>
+        <label>મોબાઇલ નંબર *<input name="mobile" type="tel" inputmode="numeric" pattern="[6-9][0-9]{9}" maxlength="10" placeholder="10 અંકનો નંબર" required></label>
+        <label>WhatsApp નંબર<input name="whatsapp" type="tel" inputmode="numeric" pattern="[6-9][0-9]{9}" maxlength="10" placeholder="મોબાઇલથી અલગ હોય તો"></label>
+        <label>Email<input name="email" type="email" maxlength="150" autocomplete="email"></label>
+        <label>શહેર *<input name="city" type="text" maxlength="80" required></label>
+        <label>રાજ્ય *<input name="state" type="text" maxlength="80" value="Gujarat" required></label>
+        <label>બિઝનેસનો પ્રકાર *
+          <select name="businessType" required>
+            <option value="">પસંદ કરો</option>
+            <option>Retailer</option><option>Reseller</option><option>Wholesaler</option>
+            <option>Distributor</option><option>Interior / Decor Business</option><option>Other</option>
+          </select>
+        </label>
+      </div>
+      <label class="djbc-message-label">વધારાની માહિતી / જરૂરિયાત
+        <textarea name="additionalMessage" rows="3" maxlength="1000" placeholder="તમારી જરૂરિયાત, અંદાજિત જથ્થો અથવા અન્ય માહિતી લખો..."></textarea>
+      </label>
+      <p class="djbc-form-message" id="djbc-form-message" role="status" aria-live="polite"></p>
+      <button class="djbc-submit" type="submit">Business Enquiry મોકલો ↗</button>
+      <small class="djbc-privacy">તમારી માહિતીનો ઉપયોગ આ બિઝનેસ પૂછપરછ અંગે સંપર્ક કરવા માટે થશે.</small>
+    </form>
+  </div>
+</section>
+
 </main>
 <footer class="site-footer">
 <div class="footer-main">

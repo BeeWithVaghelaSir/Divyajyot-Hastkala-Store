@@ -788,6 +788,194 @@ if(status.paymentStatus==='Rejected'){
     finally{if(submit)submit.disabled=false;}
   });
 
+
+  // DJ BUSINESS CONNECT — separate wholesale enquiry flow; retail orders and payments remain unchanged.
+  const djbcForm = document.getElementById('djbc-enquiry-form');
+  const djbcProductSelect = document.getElementById('djbc-product-select');
+  const djbcAddButton = document.getElementById('djbc-add-product');
+  const djbcItemsWrap = document.getElementById('djbc-selected-items');
+  const djbcProductsStatus = document.getElementById('djbc-products-status');
+  const djbcFormMessage = document.getElementById('djbc-form-message');
+  const djbcProducts = new Map();
+  const djbcSelectedItems = new Map();
+  const DJBC_API_URL = ORDER_SHEET_URL;
+
+  function djbcText(value) { return String(value ?? '').trim(); }
+  function loadDjbcProducts() {
+    if (!djbcProductSelect) return;
+    const callbackName = 'divyajotWholesaleProductsCallback';
+    const script = document.createElement('script');
+    let finished = false;
+    const cleanup = () => {
+      script.remove();
+      try { delete window[callbackName]; } catch (_) { window[callbackName] = undefined; }
+    };
+    const timer = window.setTimeout(() => {
+      if (finished) return;
+      finished = true; cleanup();
+      djbcProductsStatus.textContent = 'પ્રોડક્ટ્સ લોડ થઈ શક્યા નથી. કૃપા કરીને થોડી વાર પછી ફરી પ્રયાસ કરો.';
+      djbcProductSelect.replaceChildren(new Option('પ્રોડક્ટ્સ હાલમાં ઉપલબ્ધ નથી', ''));
+    }, 20000);
+    window[callbackName] = data => {
+      if (finished) return;
+      finished = true; window.clearTimeout(timer); cleanup();
+      const products = data && data.success && Array.isArray(data.products) ? data.products : [];
+      products.forEach(item => {
+        const id = djbcText(item.productId);
+        if (id) djbcProducts.set(id, item);
+      });
+      djbcProductSelect.replaceChildren(new Option('પ્રોડક્ટ પસંદ કરો', ''));
+      [...djbcProducts.values()].forEach(item => {
+        const id = djbcText(item.productId);
+        const name = djbcText(item.nameGujarati || item.nameEnglish || id);
+        djbcProductSelect.add(new Option(name, id));
+      });
+      djbcProductsStatus.textContent = products.length
+        ? `${products.length} Active પ્રોડક્ટ્સ ઉપલબ્ધ છે.`
+        : 'હાલમાં Active પ્રોડક્ટ ઉપલબ્ધ નથી.';
+    };
+    script.onerror = () => {
+      if (finished) return;
+      finished = true; window.clearTimeout(timer); cleanup();
+      djbcProductsStatus.textContent = 'પ્રોડક્ટ્સ લોડ કરવામાં સમસ્યા આવી. ફરી પ્રયાસ કરો.';
+    };
+    script.src = `${DJBC_API_URL}?action=wholesaleProducts&callback=${callbackName}&_=${Date.now()}`;
+    document.head.appendChild(script);
+  }
+
+  function renderDjbcItems() {
+    if (!djbcItemsWrap) return;
+    djbcItemsWrap.replaceChildren();
+    if (!djbcSelectedItems.size) {
+      const empty = document.createElement('p');
+      empty.className = 'djbc-empty';
+      empty.textContent = 'હજુ કોઈ પ્રોડક્ટ પસંદ કરી નથી.';
+      djbcItemsWrap.appendChild(empty);
+      return;
+    }
+    djbcSelectedItems.forEach((entry, id) => {
+      const card = document.createElement('article');
+      card.className = 'djbc-item-card';
+      const top = document.createElement('div');
+      top.className = 'djbc-item-top';
+      const title = document.createElement('strong');
+      title.textContent = entry.name;
+      const remove = document.createElement('button');
+      remove.type = 'button'; remove.className = 'djbc-remove-item';
+      remove.textContent = 'દૂર કરો ×'; remove.setAttribute('aria-label', `${entry.name} દૂર કરો`);
+      remove.addEventListener('click', () => { djbcSelectedItems.delete(id); renderDjbcItems(); });
+      top.append(title, remove);
+      const fields = document.createElement('div');
+      fields.className = 'djbc-item-fields';
+      const quantityLabel = document.createElement('label');
+      quantityLabel.textContent = 'જથ્થો *';
+      const quantity = document.createElement('input');
+      quantity.type = 'number'; quantity.min = '1'; quantity.max = '10000'; quantity.step = '1';
+      quantity.value = String(entry.quantity); quantity.required = true;
+      quantity.addEventListener('change', () => { entry.quantity = Math.max(1, Math.min(10000, Number(quantity.value) || 1)); quantity.value = String(entry.quantity); });
+      quantityLabel.appendChild(quantity);
+      const colourLabel = document.createElement('label');
+      colourLabel.textContent = 'કલર';
+      const colour = document.createElement('input');
+      colour.type = 'text'; colour.maxLength = 120; colour.placeholder = 'પસંદગીનો કલર';
+      colour.value = entry.colour;
+      colour.addEventListener('input', () => { entry.colour = colour.value; });
+      colourLabel.appendChild(colour);
+      const customLabel = document.createElement('label');
+      customLabel.textContent = 'Customization';
+      const custom = document.createElement('input');
+      custom.type = 'text'; custom.maxLength = 250; custom.placeholder = 'ડિઝાઇન / કસ્ટમ વિગતો';
+      custom.value = entry.customization;
+      custom.addEventListener('input', () => { entry.customization = custom.value; });
+      customLabel.appendChild(custom);
+      fields.append(quantityLabel, colourLabel, customLabel);
+      card.append(top, fields);
+      djbcItemsWrap.appendChild(card);
+    });
+  }
+
+  djbcAddButton?.addEventListener('click', () => {
+    const id = djbcProductSelect?.value;
+    const product = djbcProducts.get(id);
+    if (!product) { djbcProductsStatus.textContent = 'કૃપા કરીને પહેલાં પ્રોડક્ટ પસંદ કરો.'; return; }
+    if (djbcSelectedItems.has(id)) { djbcProductsStatus.textContent = 'આ પ્રોડક્ટ પહેલેથી ઉમેરેલી છે.'; return; }
+    djbcSelectedItems.set(id, {
+      productId: id,
+      productName: djbcText(product.nameGujarati || product.nameEnglish || id),
+      name: djbcText(product.nameGujarati || product.nameEnglish || id),
+      quantity: 1, colour: '', customization: '', notes: ''
+    });
+    renderDjbcItems();
+    djbcProductsStatus.textContent = 'પ્રોડક્ટ ઉમેરાઈ ગઈ છે.';
+    djbcProductSelect.value = '';
+  });
+
+  djbcForm?.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (!djbcForm.reportValidity()) return;
+    if (!djbcSelectedItems.size) {
+      djbcFormMessage.textContent = 'કૃપા કરીને ઓછામાં ઓછી એક પ્રોડક્ટ ઉમેરો.';
+      djbcProductSelect?.focus(); return;
+    }
+    const formData = new FormData(djbcForm);
+    const mobile = djbcText(formData.get('mobile'));
+    const whatsappNumber = djbcText(formData.get('whatsapp'));
+    if (!/^[6-9][0-9]{9}$/.test(mobile)) {
+      djbcForm.elements.mobile.setCustomValidity('સાચો 10 અંકનો મોબાઇલ નંબર દાખલ કરો.');
+      djbcForm.elements.mobile.reportValidity(); djbcForm.elements.mobile.setCustomValidity(''); return;
+    }
+    if (whatsappNumber && !/^[6-9][0-9]{9}$/.test(whatsappNumber)) {
+      djbcForm.elements.whatsapp.setCustomValidity('સાચો 10 અંકનો WhatsApp નંબર દાખલ કરો.');
+      djbcForm.elements.whatsapp.reportValidity(); djbcForm.elements.whatsapp.setCustomValidity(''); return;
+    }
+    const items = [...djbcSelectedItems.values()].map(item => ({
+      productId: item.productId, quantity: Number(item.quantity),
+      colour: djbcText(item.colour), customization: djbcText(item.customization),
+      notes: djbcText(item.notes)
+    }));
+    if (items.some(item => !Number.isInteger(item.quantity) || item.quantity < 1 || item.quantity > 10000)) {
+      djbcFormMessage.textContent = 'દરેક પ્રોડક્ટનો જથ્થો 1 થી 10000 વચ્ચે દાખલ કરો.'; return;
+    }
+    const payload = {
+      action: 'submitWholesaleEnquiry',
+      customerName: djbcText(formData.get('customerName')),
+      businessName: djbcText(formData.get('businessName')),
+      mobile,
+      whatsapp: whatsappNumber || mobile,
+      email: djbcText(formData.get('email')),
+      city: djbcText(formData.get('city')),
+      state: djbcText(formData.get('state')),
+      businessType: djbcText(formData.get('businessType')),
+      additionalMessage: djbcText(formData.get('additionalMessage')),
+      items
+    };
+    const submit = djbcForm.querySelector('.djbc-submit');
+    if (submit) { submit.disabled = true; submit.textContent = 'પૂછપરછ મોકલાઈ રહી છે...'; }
+    djbcFormMessage.textContent = 'તમારી પૂછપરછ નોંધાઈ રહી છે. કૃપા કરીને રાહ જુઓ.';
+    try {
+      await fetch(DJBC_API_URL, {
+        method: 'POST', mode: 'no-cors',
+        headers: {'Content-Type': 'text/plain;charset=utf-8'},
+        body: JSON.stringify(payload)
+      });
+      const summary = items.map((item, index) => {
+        const product = djbcSelectedItems.get(item.productId);
+        return `${index + 1}. ${product?.name || item.productId} — Qty: ${item.quantity}${item.colour ? `, Colour: ${item.colour}` : ''}${item.customization ? `, Custom: ${item.customization}` : ''}`;
+      }).join('\n');
+      const message = `નમસ્તે Divyajyot Hastkala,\nમેં DJ Business Connect દ્વારા બિઝનેસ પૂછપરછ મોકલી છે.\nનામ: ${payload.customerName}\nબિઝનેસ: ${payload.businessName}\nમોબાઇલ: ${payload.mobile}\nશહેર: ${payload.city}, ${payload.state}\n\nપ્રોડક્ટ્સ:\n${summary}\n\nકૃપા કરીને મારી પૂછપરછ કન્ફર્મ કરશો.`;
+      djbcFormMessage.textContent = 'પૂછપરછ મોકલવાનો પ્રયાસ થયો છે. WhatsApp પર વિગતો મોકલીને અમારી ટીમ સાથે કન્ફર્મ કરો.';
+      window.open(`https://wa.me/${phone}?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer');
+      trackGA4('wholesale_enquiry_submitted', {items: items.map(item => ({item_id:item.productId, quantity:item.quantity}))});
+      djbcForm.reset();
+      djbcSelectedItems.clear(); renderDjbcItems();
+    } catch (error) {
+      djbcFormMessage.textContent = 'પૂછપરછ મોકલી શકાઈ નથી. કૃપા કરીને WhatsApp પર સીધો સંપર્ક કરો.';
+    } finally {
+      if (submit) { submit.disabled = false; submit.textContent = 'Business Enquiry મોકલો ↗'; }
+    }
+  });
+  loadDjbcProducts();
+
   // CUSTOMER REVIEWS V2 — separate API; existing Order Management remains untouched.
   const REVIEW_API_URL = 'https://script.google.com/macros/s/AKfycby9OnYrx3rh1wR_jA7_5A4BCRXTIUUlW1A9T4mkXCclIxvUzxTHP87QRocQykk_S7LJ0Q/exec';
   const reviewList=document.getElementById('reviews-list'), reviewForm=document.getElementById('customer-review-form');
