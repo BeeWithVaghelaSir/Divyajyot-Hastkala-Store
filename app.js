@@ -417,6 +417,20 @@ originalPrice: parsePrice(item.originalPrice),
       image: String(sheetProduct.mainImageUrl || card.querySelector('img')?.getAttribute('src') || ''),
       additionalImages: parseAdditionalImageUrls(sheetProduct.additionalImageUrls),
       category: card.dataset.category || 'handmade',
+      productStory: String(sheetProduct.productStory || ''),
+      productSize: String(sheetProduct.productSize || ''),
+      weightCapacity: String(sheetProduct.weightCapacity || ''),
+      actualProductWeight: String(sheetProduct.actualProductWeight || ''),
+      mainMaterial: String(sheetProduct.mainMaterial || ''),
+      cushionFabricMaterial: String(sheetProduct.cushionFabricMaterial || ''),
+      packageIncludes: String(sheetProduct.packageIncludes || ''),
+      careInstructions: String(sheetProduct.careInstructions || ''),
+      preparationTime: String(sheetProduct.preparationTime || ''),
+      productDeliveryNote: String(sheetProduct.productDeliveryNote || ''),
+      warrantyGuarantee: String(sheetProduct.warrantyGuarantee || ''),
+      qualityCheckDetails: String(sheetProduct.qualityCheckDetails || ''),
+      specialFeatures: String(sheetProduct.specialFeatures || ''),
+      productFaq: String(sheetProduct.productFaq || ''),
       ...(pricingById.get(card.dataset.productId || '') || {})
     };
   };
@@ -474,6 +488,46 @@ originalPrice: parsePrice(item.originalPrice),
     gallery.hidden = gallery.children.length === 0;
   };
 
+  const renderProductExtraSections = product => {
+    const host = document.getElementById('detail-extra-sections');
+    if (!host) return;
+    host.replaceChildren();
+    const makeSection = (title, value, id) => {
+      const clean = String(value || '').trim();
+      if (!clean) return;
+      const details = document.createElement('details');
+      details.className = 'dh-detail-accordion';
+      const summary = document.createElement('summary');
+      summary.textContent = title;
+      const body = document.createElement('div');
+      body.className = 'dh-detail-accordion-body';
+      clean.split(/\r?\n|\s*\|\s*/).map(line => line.trim()).filter(Boolean).forEach(line => {
+        const p = document.createElement('p'); p.textContent = line; body.appendChild(p);
+      });
+      details.append(summary, body); host.appendChild(details);
+    };
+    const specRows = [
+      ['Product Size', product.productSize],
+      ['Weight Capacity', product.weightCapacity],
+      ['Actual Product Weight', product.actualProductWeight]
+    ].filter(row => String(row[1] || '').trim());
+    if (specRows.length) {
+      const details = document.createElement('details'); details.className = 'dh-detail-accordion';
+      const summary = document.createElement('summary'); summary.textContent = 'Specifications';
+      const table = document.createElement('div'); table.className = 'dh-spec-table';
+      specRows.forEach(([label, value]) => { const row = document.createElement('div'); row.className = 'dh-spec-row'; const a = document.createElement('strong'); a.textContent = label; const b = document.createElement('span'); b.textContent = value; row.append(a,b); table.appendChild(row); });
+      details.append(summary, table); host.appendChild(details);
+    }
+    makeSection('Materials & Package Includes', [product.mainMaterial && `Main Material: ${product.mainMaterial}`, product.cushionFabricMaterial && `Cushion / Fabric: ${product.cushionFabricMaterial}`, product.packageIncludes && `Package Includes: ${product.packageIncludes}`].filter(Boolean).join('\n'), 'materials');
+    makeSection('Care Instructions', product.careInstructions, 'care');
+    makeSection('Delivery Information', [product.preparationTime && `Preparation Time: ${product.preparationTime}`, product.productDeliveryNote].filter(Boolean).join('\n'), 'delivery');
+    makeSection('Warranty & Guarantee', product.warrantyGuarantee, 'guarantee');
+    makeSection('Quality Check Details', product.qualityCheckDetails, 'quality');
+    makeSection('Special Features', product.specialFeatures, 'features');
+    makeSection('Product FAQ', product.productFaq, 'faq');
+    host.hidden = host.children.length === 0;
+  };
+
   const openDetails = card => {
     const selectedProduct = productFromCard(card);
     const alreadyOpenForSameProduct = Boolean(modal && !modal.hidden && activeProduct?.productId === selectedProduct.productId);
@@ -492,7 +546,10 @@ originalPrice: parsePrice(item.originalPrice),
     }
     activeProduct = selectedProduct;
     document.getElementById('detail-title').textContent = activeProduct.name;
-    document.getElementById('detail-description').textContent = activeProduct.description;
+    document.getElementById('detail-description').textContent = activeProduct.productStory || activeProduct.description;
+    renderProductExtraSections(activeProduct);
+    const defaultCare = document.getElementById('detail-default-care');
+    if (defaultCare) defaultCare.hidden = Boolean(String(activeProduct.careInstructions || '').trim());
     const image = document.getElementById('detail-image');
     image.src = activeProduct.image;
     image.alt = activeProduct.name;
