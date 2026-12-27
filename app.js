@@ -918,8 +918,15 @@ const myOrdersResult = document.getElementById('my-orders-result');
 myOrdersForm?.addEventListener('submit', async (event) => {
   event.preventDefault();
 
-  const orderId = document.getElementById('lookup-order-id').value.trim();
-  const mobile = document.getElementById('lookup-mobile').value.replace(/\D/g, '');
+  const orderIdInput = document.getElementById('lookup-order-id');
+  const mobileInput = document.getElementById('lookup-mobile');
+  if (!myOrdersResult || !orderIdInput || !mobileInput) {
+    console.error('Order lookup form is missing one or more required elements.');
+    return;
+  }
+
+  const orderId = orderIdInput.value.trim();
+  const mobile = mobileInput.value.replace(/\D/g, '');
 
   myOrdersResult.textContent = 'તમારો Order શોધી રહ્યા છીએ...';
 
@@ -1035,7 +1042,7 @@ myOrdersForm?.addEventListener('submit', async (event) => {
     myOrdersResult.append(details);
 
   } catch (error) {
-    myOrdersResult.textContent = error.message || 'Order શોધવામાં સમસ્યા આવી.';
+    if (myOrdersResult) myOrdersResult.textContent = error.message || 'Order શોધવામાં સમસ્યા આવી.';
   }
 });
 
