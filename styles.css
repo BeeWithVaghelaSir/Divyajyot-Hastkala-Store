@@ -1697,3 +1697,25 @@ section[id], main[id] { scroll-margin-top: 100px; }
 .dh-spec-row strong{background:#f1e9df;color:#24423d}
 .dh-spec-row span{color:#59645e}
 @media(max-width:560px){.dh-trust-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.dh-trust-grid>div{padding:9px 5px}.dh-spec-row{grid-template-columns:1fr 1fr}.dh-detail-accordion summary{font-size:11px}}
+
+
+/* Artisan Support — compact brand message in the left Product Detail column */
+.dh-artisan-support{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:9px;margin:18px auto 0;padding:18px 20px 16px;width:min(100%,420px);
+  text-align:center;background:#FFFDF5;border:1px solid rgba(199,161,90,.42);
+  border-radius:16px;color:#064A45;box-shadow:0 8px 22px rgba(6,74,69,.045);
+}
+.dh-artisan-symbol{display:block;width:82px;height:64px;color:#064A45;overflow:visible}
+.dh-artisan-support h3{margin:0;color:#064A45;font-size:14px;line-height:1.35;
+  font-weight:800;letter-spacing:.055em}
+.dh-artisan-support p{max-width:340px;margin:0;color:#52645E;font-size:13px;line-height:1.65}
+.dh-artisan-brand{display:block;margin-top:2px;padding-top:9px;width:100%;
+  border-top:1px solid rgba(199,161,90,.45);color:#064A45;font-size:10px;
+  font-weight:800;letter-spacing:.16em}
+@media(max-width:700px){
+  .dh-artisan-support{margin-top:14px;padding:15px 16px 13px}
+  .dh-artisan-symbol{width:70px;height:54px}
+  .dh-artisan-support h3{font-size:13px}
+  .dh-artisan-support p{font-size:12px}
+}
