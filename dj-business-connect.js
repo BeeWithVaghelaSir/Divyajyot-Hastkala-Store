@@ -53,7 +53,38 @@ function renderProducts(list){
   const button=document.createElement('button');button.type='button';button.textContent='Add to enquiry +';button.addEventListener('click',()=>addProduct(id,button));
   body.append(cat,title,button);card.append(img,body);grid.append(card);
  });
+ initScrollReveal();
 }
+
+function initScrollReveal(){
+ const selectors=[
+  '.djbc-intro-band > *','.djbc-section-heading > *',
+  '.djbc-audience-grid article','.djbc-why-photo','.djbc-why-copy > *',
+  '.djbc-catalogue-heading > *','.djbc-product-tools','.djbc-product-card',
+  '.djbc-catalogue-footnote','.djbc-process-grid article',
+  '.djbc-enquiry-aside > *','.djbc-enquiry-form > *'
+ ];
+ const nodes=document.querySelectorAll(selectors.join(','));
+ nodes.forEach(node=>{
+  if(node.hasAttribute('data-djbc-reveal'))return;
+  node.setAttribute('data-djbc-reveal','');
+ });
+ if(!('IntersectionObserver' in window)){
+  nodes.forEach(node=>node.classList.add('djbc-revealed'));return;
+ }
+ if(!window.djbcRevealObserver){
+  window.djbcRevealObserver=new IntersectionObserver(entries=>{
+   entries.forEach(entry=>{
+    if(entry.isIntersecting){
+     entry.target.classList.add('djbc-revealed');
+     window.djbcRevealObserver.unobserve(entry.target);
+    }
+   });
+  },{threshold:0.12,rootMargin:'0px 0px -35px 0px'});
+ }
+ nodes.forEach(node=>{if(!node.classList.contains('djbc-revealed'))window.djbcRevealObserver.observe(node)});
+}
+
 async function loadProducts(){
  try{
   const cb='djbcProducts_'+Date.now();
@@ -85,5 +116,6 @@ form.addEventListener('submit',async e=>{
 const menu=document.querySelector('.djbc-topbar .menu'),nav=document.getElementById('djbc-nav');
 menu?.addEventListener('click',()=>{const open=!nav.classList.contains('is-open');nav.classList.toggle('is-open',open);menu.setAttribute('aria-expanded',String(open));});
 nav?.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{nav.classList.remove('is-open');menu?.setAttribute('aria-expanded','false')}));
+initScrollReveal();
 loadProducts();
 })();
